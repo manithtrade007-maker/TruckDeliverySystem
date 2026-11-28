@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { useApp } from "../AppContext.js";
 import { Button, Input, Select, Field, Panel, KpiCard, MetricCard, PageHead } from "../components/ui.jsx";
-import { localDate, today, currentMonth, money, roundMoney, unitMoney, parseMoney, locationMatchKey, locationBaseKey, priceEffectiveDate, routeKey, CRANE_LOCATION_ORDER, NO_CRANE_LOCATION_ORDER, makeLocationSort, craneLocationSort, noCraneLocationSort, deliverySort, truckTypeLabel, formatDate, formatDateTime, formatCambodiaDateTime, monthName, groupPriceHistory } from "../lib/format.js";
+import { localDate, today, currentMonth, money, roundMoney, unitMoney, parseMoney, fromLocationMatchKey, locationMatchKey, locationBaseKey, priceEffectiveDate, routeKey, CRANE_LOCATION_ORDER, NO_CRANE_LOCATION_ORDER, makeLocationSort, craneLocationSort, noCraneLocationSort, deliverySort, truckTypeLabel, formatDate, formatDateTime, formatCambodiaDateTime, monthName, groupPriceHistory } from "../lib/format.js";
 import { getToken, getRole, setToken, setRole, api, downloadFile } from "../lib/api.js";
+import { applyEffectivePriceToDelivery, findEffectivePrice, priceRouteKey } from "../../../backend/lib/calc.js";
 
 const recoveryReasonLabel = (reason) => ({
   manual: "Created manually",
@@ -13,11 +14,13 @@ const recoveryReasonLabel = (reason) => ({
 }[reason] || "Automatic backup");
 
 export function SetupPage() {
-  const { activeCompanyPriceCounts, activeCompanyPriceRows, applyBulkPriceUpdate, bulkExistingDates, bulkPriceForm, bulkPriceRows, companyPriceGroups, createManualBackup, createStaffUser, data, deletePrice, deletePricesByDate, deleteStaffUser, deleteTruck, downloadBackup, driverPriceForm, driverPriceGroups, editPasswordId, editPasswordValue, isAdmin, isOwner, isEditingTruck, locations, newUserForm, priceCompareDates, priceForm, restoreBackup, saveDriverPrice, savePrice, saveSettings, saveStaffPassword, saveTruck, setBulkLocationFilter, setBulkPriceForm, setDriverPriceForm, setEditPasswordId, setEditPasswordValue, setNewUserForm, setPriceForm, setSettingsForm, setSetupLocationSearch, setSetupSection, setStaffUserRole, setTruckForm, settingsForm, setupLocationSearch, setupSection, staffUsers, truckForm } = useApp();
+  const { activeCompanyPriceCounts, activeCompanyPriceRows, applyBulkPriceUpdate, bulkExistingDates, bulkPriceForm, bulkPriceRows, companyPriceGroups, createManualBackup, createStaffUser, data, deletePrice, deletePricesByDate, deleteStaffUser, deleteTruck, downloadBackup, driverPriceForm, driverPriceGroups, editPasswordId, editPasswordValue, isAdmin, isOwner, isEditingTruck, locations, newUserForm, priceCompareDates, priceForm, pricingMode, restoreBackup, saveDriverPrice, savePrice, saveSettings, saveStaffPassword, saveTruck, setBulkLocationFilter, setBulkPriceForm, setDriverPriceForm, setEditPasswordId, setEditPasswordValue, setNewUserForm, setPriceForm, setPricingMode, setSettingsForm, setSetupLocationSearch, setSetupSection, setStaffUserRole, setTruckForm, settingsForm, setupLocationSearch, setupSection, staffUsers, truckForm } = useApp();
   const [recoveryStatus, setRecoveryStatus] = useState(null);
   const [creatingBackup, setCreatingBackup] = useState(false);
   const [retryingTelegram, setRetryingTelegram] = useState(false);
   const [retryTelegramError, setRetryTelegramError] = useState("");
+  const [pricingView, setPricingView] = useState("workspace");
+  const [pricingReview, setPricingReview] = useState(null);
   const loadRecoveryStatus = () => api("/api/recovery/status").then(setRecoveryStatus).catch(() => setRecoveryStatus(null));
   useEffect(() => {
     if (!isOwner) return undefined;
@@ -51,10 +54,91 @@ export function SetupPage() {
   }
   const setupGroups = [
     { key: "fleet", label: "Fleet", description: "Truck details", sections: [["trucks", "Trucks", "Add trucks and update driver details."]] },
-    { key: "pricing", label: "Pricing", description: "Routes and pay rates", sections: [["company", "Company prices", "Customer prices by route."], ["driver", "Driver prices", "Driver pay by route."], ["bulk", "Bulk price update", "Change several route prices at once."], ["active-prices", "Active prices", "Review current prices by route."]] },
+    { key: "pricing", label: "Pricing", description: "Routes, rates, and history", sections: [["pricing", "Price workspace", "Review and update rates safely."]] },
     { key: "admin", label: "Administration", description: "People and data safety", sections: [["users", "Users & roles", "Manage access and passwords."], ...(isOwner ? [["backup", "Backup & recovery", "Create, download, or restore a backup."]] : [])] },
   ];
   const currentSetupGroup = setupGroups.find((group) => group.sections.some(([key]) => key === setupSection)) || setupGroups[0];
+  const priceFormForMode = pricingMode === "driver" ? driverPriceForm : priceForm;
+  const priceGroupsForMode = pricingMode === "driver" ? driverPriceGroups : companyPriceGroups;
+  const rateForMode = price => pricingMode === "driver" ? price.truckSalaryUnitPrice : price.companyUnitPrice;
+  const samePriceRouteAndDate = (price, candidate) => fromLocationMatchKey(price.fromLocation) === fromLocationMatchKey(candidate.fromLocation)
+    && locationBaseKey(price.toLocation) === locationBaseKey(candidate.toLocation)
+    && price.truckType === candidate.truckType
+    && priceEffectiveDate(price) === candidate.effectiveDate;
+  function buildSinglePriceReview() {
+    const form = priceFormForMode;
+    const existingById = data.prices.find((price) => price.id === form.id);
+    const candidate = {
+      id: form.id || "__price-review__",
+      fromLocation: form.fromLocation || data.settings.defaultFromLocation || "",
+      toLocation: form.toLocation,
+      truckType: form.truckType,
+      distanceKm: Number(form.distanceKm || 0),
+      companyUnitPrice: pricingMode === "driver" ? Number(existingById?.companyUnitPrice || 0) : Number(form.companyUnitPrice || 0),
+      truckSalaryUnitPrice: pricingMode === "driver" ? Number(form.truckSalaryUnitPrice || 0) : Number(existingById?.truckSalaryUnitPrice || 0),
+      effectiveDate: form.effectiveDate || today(),
+      active: true
+    };
+    const currentPrice = findEffectivePrice(data, { fromLocation: candidate.fromLocation, toLocation: candidate.toLocation, truckType: candidate.truckType, deliveryDate: candidate.effectiveDate });
+    const previewPrices = [...data.prices];
+    const replaceIndex = previewPrices.findIndex((price) => price.id === candidate.id || samePriceRouteAndDate(price, candidate));
+    if (replaceIndex >= 0) previewPrices[replaceIndex] = candidate;
+    else previewPrices.push(candidate);
+    const route = priceRouteKey(candidate);
+    const changedDeliveries = data.deliveries.filter((delivery) => {
+      if (priceRouteKey(delivery) !== route) return false;
+      return applyEffectivePriceToDelivery({ prices: previewPrices }, { ...delivery });
+    }).length;
+    setPricingReview({ kind: "single", mode: pricingMode, candidate, currentPrice, changedDeliveries });
+  }
+  function buildBulkPriceReview() {
+    const validRows = bulkPriceRows.filter((row) => row.valid);
+    const candidates = validRows.map((row, index) => {
+      const currentPrice = findEffectivePrice(data, {
+        fromLocation: bulkPriceForm.fromLocation || data.settings.defaultFromLocation || "",
+        toLocation: row.toLocation,
+        truckType: bulkPriceForm.truckType,
+        deliveryDate: bulkPriceForm.effectiveDate
+      });
+      const isDriverOnly = bulkPriceForm.priceType === "driver";
+      const isCompanyOnly = bulkPriceForm.priceType === "company";
+      return {
+        id: `__bulk-review-${index}`,
+        fromLocation: bulkPriceForm.fromLocation || data.settings.defaultFromLocation || "",
+        toLocation: row.toLocation,
+        truckType: bulkPriceForm.truckType,
+        distanceKm: Number(row.distanceKm === "" || row.distanceKm == null ? currentPrice?.distanceKm || 0 : row.distanceKm),
+        companyUnitPrice: isDriverOnly ? Number(currentPrice?.companyUnitPrice || 0) : Number(row.companyUnitPrice || 0),
+        truckSalaryUnitPrice: isCompanyOnly ? Number(currentPrice?.truckSalaryUnitPrice || 0) : Number(row.truckSalaryUnitPrice || 0),
+        effectiveDate: bulkPriceForm.effectiveDate,
+        active: true
+      };
+    });
+    const previewPrices = [...data.prices];
+    for (const candidate of candidates) {
+      const replaceIndex = previewPrices.findIndex((price) => samePriceRouteAndDate(price, candidate));
+      if (replaceIndex >= 0) previewPrices[replaceIndex] = candidate;
+      else previewPrices.push(candidate);
+    }
+    const routeKeys = new Set(candidates.map(priceRouteKey));
+    const changedDeliveries = data.deliveries.filter((delivery) => routeKeys.has(priceRouteKey(delivery)) && applyEffectivePriceToDelivery({ prices: previewPrices }, { ...delivery })).length;
+    setPricingReview({ kind: "bulk", mode: bulkPriceForm.priceType, candidates, changedDeliveries });
+  }
+  async function confirmPricingReview() {
+    if (!pricingReview) return;
+    const review = pricingReview;
+    const saved = review.kind === "bulk"
+      ? await applyBulkPriceUpdate({ confirmed: true })
+      : review.mode === "driver"
+        ? await saveDriverPrice({ preventDefault() {} })
+        : await savePrice({ preventDefault() {} });
+    if (saved) setPricingReview(null);
+  }
+  const reviewCandidates = pricingReview?.kind === "bulk" ? pricingReview.candidates : pricingReview?.candidate ? [pricingReview.candidate] : [];
+  const reviewFirst = reviewCandidates[0];
+  const reviewPrevious = pricingReview?.kind === "single" ? pricingReview.currentPrice : null;
+  const reviewType = pricingReview?.mode === "driver" ? "Driver rate" : pricingReview?.mode === "company" ? "Company rate" : "Company and driver rates";
+  const reviewEffectiveDate = reviewFirst?.effectiveDate ? formatDate(reviewFirst.effectiveDate) : "";
   return (
         <main className="app-content mx-auto grid max-w-[1500px] gap-4 p-4 pb-20 lg:pb-4">
           <PageHead title="Setup" meta="Choose one area to manage. Your changes save to the system as you make them." />
@@ -229,8 +313,54 @@ export function SetupPage() {
             </Panel>
           )}
 
-          {setupSection === "bulk" && (
+          {setupSection === "pricing" && pricingView === "workspace" && (
             <Panel>
+              <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+                <div><h2 className="text-xl font-black">Pricing workspace</h2><p className="mt-1 text-sm text-slate-500">Choose a price type, select a route, then review the effect before saving.</p></div>
+                <Button type="button" variant="secondary" onClick={() => setPricingView("bulk")}>Bulk update</Button>
+              </div>
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <div className="flex gap-2" role="group" aria-label="Price type">
+                  {[["company", "Company rate"], ["driver", "Driver rate"]].map(([value, label]) => <button key={value} type="button" aria-pressed={pricingMode === value} onClick={() => setPricingMode(value)} className={`min-h-10 rounded-lg px-4 py-2 text-sm font-black ${pricingMode === value ? "bg-slate-900 text-white" : "bg-white text-slate-600 hover:bg-slate-100"}`}>{label}</button>)}
+                </div>
+                <div className="flex flex-wrap gap-2 text-xs font-black"><span className="rounded-full bg-teal-100 px-3 py-1.5 text-teal-900">Crane {priceGroupsForMode.filter((group) => group.activePrice && group.truckType === "With Crane").length}</span><span className="rounded-full bg-sky-100 px-3 py-1.5 text-sky-900">No Crane {priceGroupsForMode.filter((group) => group.activePrice && group.truckType === "Without Crane").length}</span><span className="rounded-full bg-white px-3 py-1.5 text-slate-700">{priceGroupsForMode.length} routes</span></div>
+              </div>
+
+              <section className="mb-5 rounded-2xl border border-teal-200 bg-teal-50/50 p-4">
+                <div className="mb-3"><h3 className="font-black text-slate-900">{priceFormForMode.id ? "Edit route rate" : "Add a route rate"}</h3><p className="mt-1 text-xs text-slate-600">Saving creates or updates a dated rate. Delivery rows that would change are counted in the review.</p></div>
+                <form className="grid gap-3" onSubmit={(event) => { event.preventDefault(); buildSinglePriceReview(); }}>
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                    <Field label="From location"><Input required value={priceFormForMode.fromLocation} onChange={(event) => pricingMode === "driver" ? setDriverPriceForm({ ...driverPriceForm, fromLocation: event.target.value }) : setPriceForm({ ...priceForm, fromLocation: event.target.value })} placeholder={data.settings.defaultFromLocation || "Warehouse"} /></Field>
+                    <Field label="To location"><Input required list="pricing-route-options" value={priceFormForMode.toLocation} onChange={(event) => pricingMode === "driver" ? setDriverPriceForm({ ...driverPriceForm, toLocation: event.target.value }) : setPriceForm({ ...priceForm, toLocation: event.target.value })} placeholder="Choose or type a route" /><datalist id="pricing-route-options">{locations.map((location) => <option key={location} value={location} />)}</datalist></Field>
+                    <Field label="Truck type"><Select value={priceFormForMode.truckType} onChange={(event) => pricingMode === "driver" ? setDriverPriceForm({ ...driverPriceForm, truckType: event.target.value }) : setPriceForm({ ...priceForm, truckType: event.target.value })}><option value="With Crane">Crane</option><option value="Without Crane">No Crane</option></Select></Field>
+                    <Field label="Effective date"><Input type="date" required value={priceFormForMode.effectiveDate || today()} onChange={(event) => pricingMode === "driver" ? setDriverPriceForm({ ...driverPriceForm, effectiveDate: event.target.value }) : setPriceForm({ ...priceForm, effectiveDate: event.target.value })} /></Field>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                    <Field label="Distance (KM)"><Input type="number" min="0" step="0.1" value={priceFormForMode.distanceKm} onChange={(event) => pricingMode === "driver" ? setDriverPriceForm({ ...driverPriceForm, distanceKm: event.target.value }) : setPriceForm({ ...priceForm, distanceKm: event.target.value })} placeholder="e.g. 25.5" /></Field>
+                    <Field label={`${pricingMode === "driver" ? "Driver" : "Company"} rate ($)`}><Input type="number" min="0" step="0.001" required value={pricingMode === "driver" ? driverPriceForm.truckSalaryUnitPrice : priceForm.companyUnitPrice} onChange={(event) => pricingMode === "driver" ? setDriverPriceForm({ ...driverPriceForm, truckSalaryUnitPrice: event.target.value }) : setPriceForm({ ...priceForm, companyUnitPrice: event.target.value })} placeholder="e.g. 7.500" /></Field>
+                    <div className="flex gap-2">{priceFormForMode.id && <Button type="button" variant="secondary" onClick={() => pricingMode === "driver" ? setDriverPriceForm({ id: "", fromLocation: data.settings.defaultFromLocation || "", toLocation: "", truckType: "With Crane", distanceKm: "", truckSalaryUnitPrice: "", effectiveDate: today() }) : setPriceForm({ id: "", fromLocation: data.settings.defaultFromLocation || "", toLocation: "", truckType: "With Crane", distanceKm: "", companyUnitPrice: "", truckSalaryUnitPrice: "", effectiveDate: today() })}>Cancel edit</Button>}<Button type="submit">Review before saving</Button></div>
+                  </div>
+                </form>
+              </section>
+
+              <div className="mb-4 max-w-xl"><Field label="Find a route"><Input type="search" value={setupLocationSearch} onChange={(event) => setSetupLocationSearch(event.target.value)} placeholder="Search destination" /></Field></div>
+              <div className="grid max-h-[680px] gap-3 overflow-auto pr-1">
+                {priceGroupsForMode.map((group) => <section key={group.key} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+                  <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 px-4 py-3"><div><h3 className="font-black text-slate-900">{group.fromLocation} → {group.toLocation}</h3><p className="mt-0.5 text-xs font-semibold text-slate-500">{truckTypeLabel(group.truckType)} · {group.versions.length} dated rate{group.versions.length === 1 ? "" : "s"}</p></div><div className="text-right"><div className="text-[10px] font-black uppercase tracking-wide text-slate-500">Current rate</div><div className="text-lg font-black text-teal-900">{group.activePrice ? `$ ${unitMoney(rateForMode(group.activePrice))}` : "No active rate"}</div><div className="text-xs text-slate-500">{group.activePrice ? `Effective ${formatDate(priceEffectiveDate(group.activePrice))}` : "Add a rate above"}</div></div></div>
+                  <div className="divide-y divide-slate-100">{group.versions.map((price) => <div key={price.id} className={`grid gap-3 p-3 md:grid-cols-[130px_1fr_auto] md:items-center ${price.id === group.activePrice?.id ? "bg-teal-50/50" : "bg-white"}`}>
+                    <div className="font-bold text-slate-800">{formatDate(priceEffectiveDate(price))}{price.id === group.activePrice?.id && <span className="ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-800">Current</span>}{price.active === false && <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-500">Inactive</span>}</div>
+                    <div className="text-sm text-slate-600">{Number(price.distanceKm || 0).toFixed(1)} KM · {pricingMode === "driver" ? "Driver" : "Company"} $ {unitMoney(rateForMode(price))}</div>
+                    <div className="flex gap-2"><Button type="button" variant="secondary" onClick={() => { if (pricingMode === "driver") setDriverPriceForm({ id: price.id, fromLocation: price.fromLocation, toLocation: price.toLocation, truckType: price.truckType, distanceKm: price.distanceKm, truckSalaryUnitPrice: price.truckSalaryUnitPrice, effectiveDate: priceEffectiveDate(price) }); else setPriceForm({ ...price, effectiveDate: priceEffectiveDate(price) }); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</Button><Button type="button" variant="danger" onClick={() => deletePrice(price)}>Delete</Button></div>
+                  </div>)}</div>
+                </section>)}
+                {!priceGroupsForMode.length && <p className="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500">No matching routes yet. Add a rate above to start the history.</p>}
+              </div>
+            </Panel>
+          )}
+
+          {setupSection === "pricing" && pricingView === "bulk" && (
+            <Panel>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-bold">Bulk price update</h2><p className="mt-1 text-sm text-slate-500">Review each route and affected delivery rows before applying.</p></div><Button type="button" variant="secondary" onClick={() => setPricingView("workspace")}>Back to price workspace</Button></div>
               <div className="mb-4 flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
                 <div>
                   <h2 className="text-lg font-bold">Bulk Price Update</h2>
@@ -365,8 +495,8 @@ export function SetupPage() {
                       const driverCount = bulkPriceForm.priceType === "both" ? bulkPriceForm.driverPricesText.split(/\r?\n/).map(l => l.trim()).filter(Boolean).length : priceCount;
                       const countMismatch = locCount > 0 && (locCount !== priceCount || (bulkPriceForm.priceType === "both" && locCount !== driverCount));
                       return (
-                        <Button type="button" onClick={applyBulkPriceUpdate} disabled={bulkPriceRows.length < 1 || bulkPriceRows.some((row) => !row.valid) || countMismatch}>
-                          Apply Price Update
+                        <Button type="button" onClick={buildBulkPriceReview} disabled={bulkPriceRows.length < 1 || bulkPriceRows.some((row) => !row.valid) || countMismatch}>
+                          Review price update
                         </Button>
                       );
                     })()}
@@ -429,6 +559,37 @@ export function SetupPage() {
                 </div>
               </div>
             </Panel>
+          )}
+
+          {pricingReview && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setPricingReview(null); }}>
+              <section role="dialog" aria-modal="true" aria-labelledby="pricing-review-title" className="max-h-[90vh] w-full max-w-2xl overflow-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-7">
+                <div className="flex items-start justify-between gap-4">
+                  <div><p className="text-xs font-black uppercase tracking-[0.15em] text-teal-700">Final review</p><h2 id="pricing-review-title" className="mt-1 text-2xl font-black text-slate-950">Confirm price change</h2><p className="mt-1 text-sm text-slate-600">Check the rate and delivery impact before saving.</p></div>
+                  <button type="button" aria-label="Close review" onClick={() => setPricingReview(null)} className="rounded-lg px-3 py-1 text-2xl leading-none text-slate-500 hover:bg-slate-100">×</button>
+                </div>
+                <dl className="mt-5 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2">
+                  <div><dt className="text-xs font-bold uppercase text-slate-500">Change</dt><dd className="mt-1 font-black text-slate-900">{reviewType}</dd></div>
+                  <div><dt className="text-xs font-bold uppercase text-slate-500">Effective</dt><dd className="mt-1 font-black text-slate-900">{reviewEffectiveDate}</dd></div>
+                  {pricingReview.kind === "single" ? <>
+                    <div><dt className="text-xs font-bold uppercase text-slate-500">Route</dt><dd className="mt-1 font-black text-slate-900">{reviewFirst.fromLocation} → {reviewFirst.toLocation}</dd></div>
+                    <div><dt className="text-xs font-bold uppercase text-slate-500">Truck type</dt><dd className="mt-1 font-black text-slate-900">{truckTypeLabel(reviewFirst.truckType)}</dd></div>
+                    <div><dt className="text-xs font-bold uppercase text-slate-500">Current {pricingReview.mode} rate</dt><dd className="mt-1 font-black text-slate-700">{reviewPrevious ? `$ ${unitMoney(rateForMode(reviewPrevious))}` : "No current rate"}</dd></div>
+                    <div><dt className="text-xs font-bold uppercase text-slate-500">New {pricingReview.mode} rate</dt><dd className="mt-1 font-black text-teal-800">$ {unitMoney(rateForMode(reviewFirst))}</dd></div>
+                  </> : <>
+                    <div><dt className="text-xs font-bold uppercase text-slate-500">Routes</dt><dd className="mt-1 font-black text-slate-900">{pricingReview.candidates.length} · {truckTypeLabel(reviewFirst?.truckType)}</dd></div>
+                    <div><dt className="text-xs font-bold uppercase text-slate-500">Update type</dt><dd className="mt-1 font-black text-slate-900">Bulk update</dd></div>
+                    <div className="sm:col-span-2 max-h-28 overflow-auto"><dt className="text-xs font-bold uppercase text-slate-500">Routes included</dt><dd className="mt-1 text-sm font-semibold text-slate-700">{pricingReview.candidates.map((candidate) => candidate.toLocation).join(" · ")}</dd></div>
+                  </>}
+                </dl>
+                <div className={`mt-4 rounded-2xl border p-4 ${pricingReview.changedDeliveries ? "border-amber-200 bg-amber-50" : "border-teal-200 bg-teal-50"}`}>
+                  <div className="text-xs font-black uppercase tracking-wide text-slate-600">Existing delivery rows that will change</div>
+                  <div className="mt-1 text-3xl font-black text-slate-950">{pricingReview.changedDeliveries}</div>
+                  <p className="mt-1 text-sm text-slate-700">{pricingReview.changedDeliveries ? "Saving recalculates matching delivery records using the effective rates, including their saved totals." : "No saved delivery rows will change for this update."}</p>
+                </div>
+                <div className="mt-5 flex flex-wrap justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setPricingReview(null)}>Go back</Button><Button type="button" onClick={confirmPricingReview}>Confirm &amp; {pricingReview.kind === "bulk" ? "apply update" : "save rate"}</Button></div>
+              </section>
+            </div>
           )}
 
           {setupSection === "active-prices" && (

@@ -70,6 +70,7 @@ function App() {
   const [filters, setFilters] = useState({ statementNumber: "" });
   const [setupSection, setSetupSection] = useState("trucks");
   const [setupLocationSearch, setSetupLocationSearch] = useState("");
+  const [pricingMode, setPricingMode] = useState("company");
   const [showAdvancedTools, setShowAdvancedTools] = useState(false);
   const [truckForm, setTruckForm] = useState({ truckNo: "", truckType: "With Crane", driverName: "", phone: "" });
   const [priceForm, setPriceForm] = useState({
@@ -1157,8 +1158,10 @@ function App() {
       });
       await loadData();
       flash("Price saved.");
+      return true;
     } catch (err) {
       flash(err.message, "error");
+      return false;
     }
   }
 
@@ -1190,12 +1193,14 @@ function App() {
       });
       await loadData();
       flash("Driver price saved.");
+      return true;
     } catch (err) {
       flash(err.message, "error");
+      return false;
     }
   }
 
-  async function applyBulkPriceUpdate() {
+  async function applyBulkPriceUpdate({ confirmed = false } = {}) {
     try {
       const invalidRows = bulkPriceRows.filter((row) => !row.valid);
       if (invalidRows.length > 0) {
@@ -1203,8 +1208,10 @@ function App() {
       }
       const rows = bulkPriceRows.filter((row) => row.valid);
       if (rows.length < 1) throw new Error("Paste at least one valid price row.");
-      const ok = window.confirm(`Apply ${rows.length} price row${rows.length > 1 ? "s" : ""} effective ${formatDate(bulkPriceForm.effectiveDate)}?`);
-      if (!ok) return;
+      if (!confirmed) {
+        const ok = window.confirm(`Apply ${rows.length} price row${rows.length > 1 ? "s" : ""} effective ${formatDate(bulkPriceForm.effectiveDate)}?`);
+        if (!ok) return false;
+      }
       const result = await api("/api/prices/bulk", {
         method: "POST",
         body: JSON.stringify({
@@ -1218,8 +1225,10 @@ function App() {
       await loadData();
       setBulkPriceForm((current) => ({ ...current, locationsText: "", pricesText: "", driverPricesText: "", rowsText: "" }));
       flash(`Bulk price update saved: ${result.added} added, ${result.updated} updated${result.recalculatedDeliveries ? `, ${result.recalculatedDeliveries} delivery rows recalculated` : ""}.`);
+      return true;
     } catch (err) {
       flash(err.message, "error");
+      return false;
     }
   }
 
@@ -1383,7 +1392,8 @@ function App() {
   function goToEmptyPrice(location, section) {
     setEmptyPriceResult(null);
     setPage("setup");
-    setSetupSection(section);
+    setSetupSection("pricing");
+    setPricingMode(section === "driver" ? "driver" : "company");
     setSetupLocationSearch(location);
   }
 
@@ -1592,10 +1602,10 @@ function App() {
     restoreBackup, saveDeduction, saveDelivery, saveDriverPrice, savePrice, saveReported, saveSettings, saveStaffPassword, saveStatement, saveTruck, selectedDriverPaymentSection,
     selectedPrice, selectedStatement, selectedStatementId, selectedTruck, selectedViewStatement, setActiveField, setActivityPage, setAssignModal, setAssignMonth, setBackupFiles, setBulkLocationFilter,
     setBulkPriceForm, setData, setDeductionEdits, setDeleteModal, setDeliveryForm, setDriverPriceForm, setEditPasswordId, setEditPasswordValue, setEmptyPriceResult, setEntryActionTruckType, setEntryTruckType, setExpandStatementEdit,
-    setFilters, setLoggedIn, setNewUserForm, setNotice, setPage, setPaymentsViewMonth, setPriceCompareDate, setPriceCompareProvince, setPriceForm, setPricePeriodsMonth, setReconEdits,
+    setFilters, setLoggedIn, setNewUserForm, setNotice, setPage, setPaymentsViewMonth, setPriceCompareDate, setPriceCompareProvince, setPriceForm, setPricePeriodsMonth, setPricingMode, setReconEdits,
     setReconMonth, setReportMonth, setReportTruckNo, setReportYear, setSelectedStatementId, setSettingsForm, setSetupLocationSearch, setSetupSection, setShowAdvancedTools, setShowStatementWorkspace, setStaffUsers,
     setStatementForm, setTelegramConfigured, setTruckForm, setUserRole, setViewStatementId, settingsForm, setupLocationSearch, setupLocationSearchKey, setupSection, showAdvancedTools, showStatementWorkspace,
-    staffUsers, startEntryAction, statementCounts, statementForm, statementRows, statementSummaries, switchEntryTruckType, telegramConfigured, togglePaymentReceived, totals, truckForm, truckInputRef,
+    pricingMode, staffUsers, startEntryAction, statementCounts, statementForm, statementRows, statementSummaries, switchEntryTruckType, telegramConfigured, togglePaymentReceived, totals, truckForm, truckInputRef,
     truckMissing, truckOptions, truckPerformance, truckTypeMismatch, typedTruck, userRole, viewStatement, viewStatementId, viewStatementRows, viewTotals, visibleStatements, yearSummary,
   };
   return (
