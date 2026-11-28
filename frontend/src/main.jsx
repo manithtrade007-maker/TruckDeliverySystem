@@ -71,6 +71,7 @@ function App() {
   const [setupSection, setSetupSection] = useState("trucks");
   const [setupLocationSearch, setSetupLocationSearch] = useState("");
   const [pricingMode, setPricingMode] = useState("company");
+  const [pricesTab, setPricesTab] = useState("compare");
   const [showAdvancedTools, setShowAdvancedTools] = useState(false);
   const [truckForm, setTruckForm] = useState({ truckNo: "", truckType: "With Crane", driverName: "", phone: "" });
   const [priceForm, setPriceForm] = useState({
@@ -1391,8 +1392,8 @@ function App() {
 
   function goToEmptyPrice(location, section) {
     setEmptyPriceResult(null);
-    setPage("setup");
-    setSetupSection("pricing");
+    setPage("prices");
+    setPricesTab("manage");
     setPricingMode(section === "driver" ? "driver" : "company");
     setSetupLocationSearch(location);
   }
@@ -1602,10 +1603,10 @@ function App() {
     restoreBackup, saveDeduction, saveDelivery, saveDriverPrice, savePrice, saveReported, saveSettings, saveStaffPassword, saveStatement, saveTruck, selectedDriverPaymentSection,
     selectedPrice, selectedStatement, selectedStatementId, selectedTruck, selectedViewStatement, setActiveField, setActivityPage, setAssignModal, setAssignMonth, setBackupFiles, setBulkLocationFilter,
     setBulkPriceForm, setData, setDeductionEdits, setDeleteModal, setDeliveryForm, setDriverPriceForm, setEditPasswordId, setEditPasswordValue, setEmptyPriceResult, setEntryActionTruckType, setEntryTruckType, setExpandStatementEdit,
-    setFilters, setLoggedIn, setNewUserForm, setNotice, setPage, setPaymentsViewMonth, setPriceCompareDate, setPriceCompareProvince, setPriceForm, setPricePeriodsMonth, setPricingMode, setReconEdits,
+    setFilters, setLoggedIn, setNewUserForm, setNotice, setPage, setPaymentsViewMonth, setPriceCompareDate, setPriceCompareProvince, setPriceForm, setPricePeriodsMonth, setPricesTab, setPricingMode, setReconEdits,
     setReconMonth, setReportMonth, setReportTruckNo, setReportYear, setSelectedStatementId, setSettingsForm, setSetupLocationSearch, setSetupSection, setShowAdvancedTools, setShowStatementWorkspace, setStaffUsers,
     setStatementForm, setTelegramConfigured, setTruckForm, setUserRole, setViewStatementId, settingsForm, setupLocationSearch, setupLocationSearchKey, setupSection, showAdvancedTools, showStatementWorkspace,
-    pricingMode, staffUsers, startEntryAction, statementCounts, statementForm, statementRows, statementSummaries, switchEntryTruckType, telegramConfigured, togglePaymentReceived, totals, truckForm, truckInputRef,
+    pricesTab, pricingMode, staffUsers, startEntryAction, statementCounts, statementForm, statementRows, statementSummaries, switchEntryTruckType, telegramConfigured, togglePaymentReceived, totals, truckForm, truckInputRef,
     truckMissing, truckOptions, truckPerformance, truckTypeMismatch, typedTruck, userRole, viewStatement, viewStatementId, viewStatementRows, viewTotals, visibleStatements, yearSummary,
   };
   return (

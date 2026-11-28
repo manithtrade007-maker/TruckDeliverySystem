@@ -3,16 +3,22 @@ import { useApp } from "../AppContext.js";
 import { Button, Input, Select, Field, Panel, KpiCard, MetricCard, MonthPicker, PageHead } from "../components/ui.jsx";
 import { localDate, today, currentMonth, money, roundMoney, unitMoney, parseMoney, locationMatchKey, locationBaseKey, priceEffectiveDate, routeKey, CRANE_LOCATION_ORDER, NO_CRANE_LOCATION_ORDER, makeLocationSort, craneLocationSort, noCraneLocationSort, deliverySort, truckTypeLabel, formatDate, formatDateTime, monthName, groupPriceHistory } from "../lib/format.js";
 import { getToken, getRole, setToken, setRole, api, downloadFile } from "../lib/api.js";
+import { SetupPage } from "./SetupPage.jsx";
 
 export function PricesPage() {
-  const { diagnoseEmptyPrices, flash, locations, priceCompareDate, priceCompareDates, priceCompareProvince, priceCompareProvinces, priceCompareRows, pricePeriods, pricePeriodsMonth, setPage, setPriceCompareDate, setPriceCompareProvince, setPricePeriodsMonth } = useApp();
+  const { diagnoseEmptyPrices, flash, locations, priceCompareDate, priceCompareDates, priceCompareProvince, priceCompareProvinces, priceCompareRows, pricePeriods, pricePeriodsMonth, pricesTab, setPage, setPriceCompareDate, setPriceCompareProvince, setPricePeriodsMonth, setPricesTab } = useApp();
   const [provinceSearch, setProvinceSearch] = useState("");
   const visibleProvinces = priceCompareProvinces.filter((province) => province.toLowerCase().includes(provinceSearch.trim().toLowerCase()));
   const periodDeliveryCount = pricePeriods.reduce((sum, period) => sum + period.deliveryCount, 0);
   return (
         <main className="app-content mx-auto grid max-w-[1500px] gap-4 p-4 pb-20 lg:pb-4">
-          <PageHead title="Price Comparison" meta="Compare company price vs driver price side by side for all locations." />
+          <PageHead title={pricesTab === "compare" ? "Price Comparison" : "Manage Prices"} meta={pricesTab === "compare" ? "Compare company price vs driver price side by side for all locations." : "Add and update route rates, review history, and apply bulk changes."} />
 
+          <div className="flex w-fit gap-1 rounded-2xl border border-slate-200 bg-slate-100 p-1" role="tablist" aria-label="Prices">
+            {[["compare", "Price Comparison"], ["manage", "Manage Prices"]].map(([value, label]) => <button key={value} type="button" role="tab" aria-selected={pricesTab === value} onClick={() => setPricesTab(value)} className={`min-h-10 rounded-xl px-4 text-sm font-black transition ${pricesTab === value ? "bg-teal-700 text-white shadow-sm" : "text-slate-600 hover:bg-white hover:text-slate-900"}`}>{label}</button>)}
+          </div>
+
+          {pricesTab === "manage" ? <SetupPage pricingOnly /> : <>
           <Panel>
             <div className="mb-4 flex flex-col gap-4">
               <div>
@@ -174,6 +180,7 @@ export function PricesPage() {
               </div>}
             </div>
           </details>
+          </>}
         </main>
   );
 }
