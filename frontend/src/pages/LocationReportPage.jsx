@@ -178,7 +178,7 @@ export function LocationReportPage({ selected, setSelected }) {
                 </div>
                 {selectedProvinceInfo && <button type="button" onClick={() => { setSelectedProvince(null); setShowUnassigned(false); }} className="rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-left text-xs font-bold text-teal-900 hover:bg-teal-100">Clear filter · {selectedProvinceInfo.name} · {selectedProvinceInfo.km}</button>}
               </div>
-              <div className="max-h-[min(65vh,680px)] divide-y divide-slate-100 overflow-y-auto">
+              <div className="divide-y divide-slate-100">
                 {locationGroups.map(group => <button key={group.key} ref={node => { if (node) listButtons.current.set(group.key, node); else listButtons.current.delete(group.key); }} type="button" onClick={() => { listScroll.current = window.scrollY; setSelected(group.key); }} className="flex min-h-16 w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-teal-50 focus-visible:outline-2 focus-visible:outline-teal-700">
                   <span className="h-3 w-3 shrink-0 rounded-full bg-teal-700 ring-4 ring-teal-100" />
                   <span className="min-w-0 flex-1"><span className="block truncate text-sm font-bold text-teal-900 underline underline-offset-2">{group.name}</span><span className="mt-0.5 block text-xs text-slate-500">{group.trips} trips · {group.trucks} trucks</span></span>
