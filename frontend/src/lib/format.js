@@ -238,10 +238,9 @@ function groupPriceHistory(prices) {
         .slice()
         .sort((a, b) => priceEffectiveDate(b).localeCompare(priceEffectiveDate(a)));
       const activePrice =
-        versions.find((price) => price.active !== false && priceEffectiveDate(price) <= today()) ||
-        versions.find((price) => price.active !== false) ||
-        null;
-      return { ...group, toLocation: activePrice?.toLocation || versions[0]?.toLocation || group.toLocation, versions, activePrice };
+        versions.find((price) => price.active !== false && priceEffectiveDate(price) <= today()) || null;
+      const upcomingPrice = versions.slice().reverse().find((price) => price.active !== false && priceEffectiveDate(price) > today()) || null;
+      return { ...group, toLocation: activePrice?.toLocation || upcomingPrice?.toLocation || versions[0]?.toLocation || group.toLocation, versions, activePrice, upcomingPrice };
     })
     .sort((a, b) => a.toLocation.localeCompare(b.toLocation));
 }

@@ -100,7 +100,6 @@ function App() {
     effectiveDate: today(),
     locationsText: "",
     pricesText: "",
-    driverPricesText: "",
     rowsText: ""
   });
   const [settingsForm, setSettingsForm] = useState({ companyName: "", defaultFromLocation: "" });
@@ -584,10 +583,6 @@ function App() {
       .split(/\r?\n/)
       .map((line) => line.trim())
       .filter(Boolean);
-    const driverPriceLines = bulkPriceForm.driverPricesText
-      .split(/\r?\n/)
-      .map((line) => line.trim())
-      .filter(Boolean);
     return locationLines.map((locationText, index) => {
         const locationKey = locationBaseKey(locationText);
         const matchedRoute = routeMap.get(locationKey);
@@ -596,9 +591,9 @@ function App() {
         const duplicateLine = seenPastedLocations.get(locationKey);
         if (!duplicateLine) seenPastedLocations.set(locationKey, index + 1);
         const companyPriceText = priceLines[index] || "";
-        const driverPriceText = priceType === "both" ? driverPriceLines[index] || "" : companyPriceText;
-        const companyUnitPrice = priceType === "driver" ? "" : parseMoney(companyPriceText);
-        const truckSalaryUnitPrice = priceType === "company" ? "" : parseMoney(driverPriceText);
+        const enteredPrice = companyPriceText.trim() ? parseMoney(companyPriceText) : "";
+        const companyUnitPrice = priceType === "driver" ? "" : enteredPrice;
+        const truckSalaryUnitPrice = priceType === "driver" ? enteredPrice : "";
         const currentPrice = data.prices
           .filter((price) => price.active !== false)
           .filter((price) => fromLocationMatchKey(price.fromLocation) === fromLocationMatchKey(fromLocation))
@@ -607,17 +602,13 @@ function App() {
           .filter((price) => priceEffectiveDate(price) <= bulkPriceForm.effectiveDate)
           .sort((a, b) => priceEffectiveDate(b).localeCompare(priceEffectiveDate(a)))[0];
         const distanceKm = currentPrice?.distanceKm || "";
-        const hasRequiredPrices = (priceType === "driver" || companyUnitPrice !== "") && (priceType === "company" || truckSalaryUnitPrice !== "");
+        const hasRequiredPrices = priceType === "driver"
+          ? truckSalaryUnitPrice !== "" && Number(truckSalaryUnitPrice) >= 0
+          : companyUnitPrice !== "" && Number(companyUnitPrice) > 0;
         const oldPrice = priceType === "driver" ? currentPrice?.truckSalaryUnitPrice : currentPrice?.companyUnitPrice;
         const newPrice = priceType === "driver" ? truckSalaryUnitPrice : companyUnitPrice;
-        const samePrice =
-          priceType === "both"
-            ? Number(currentPrice?.companyUnitPrice || 0) === Number(companyUnitPrice || 0) &&
-              Number(currentPrice?.truckSalaryUnitPrice || 0) === Number(truckSalaryUnitPrice || 0)
-            : Number(oldPrice || 0) === Number(newPrice || 0);
-        const oldComparePrice = priceType === "both" ? currentPrice?.companyUnitPrice : oldPrice;
-        const newComparePrice = priceType === "both" ? companyUnitPrice : newPrice;
-        const difference = Number(newComparePrice || 0) - Number(oldComparePrice || 0);
+        const samePrice = Number(oldPrice || 0) === Number(newPrice || 0);
+        const difference = Number(newPrice || 0) - Number(oldPrice || 0);
         const compareText = !matchedLocation
           ? "Location not found"
           : !hasRequiredPrices
@@ -643,6 +634,7 @@ function App() {
           truckSalaryUnitPrice,
           currentCompanyUnitPrice: currentPrice?.companyUnitPrice || 0,
           currentTruckSalaryUnitPrice: currentPrice?.truckSalaryUnitPrice || 0,
+          hasCurrentPrice: Boolean(currentPrice),
           oldPrice: oldPrice || 0,
           newPrice: newPrice === "" ? "" : newPrice,
           compareText,
@@ -1224,7 +1216,7 @@ function App() {
         })
       });
       await loadData();
-      setBulkPriceForm((current) => ({ ...current, locationsText: "", pricesText: "", driverPricesText: "", rowsText: "" }));
+      setBulkPriceForm((current) => ({ ...current, locationsText: "", pricesText: "", rowsText: "" }));
       flash(`Bulk price update saved: ${result.added} added, ${result.updated} updated${result.recalculatedDeliveries ? `, ${result.recalculatedDeliveries} delivery rows recalculated` : ""}.`);
       return true;
     } catch (err) {

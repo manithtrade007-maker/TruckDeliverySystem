@@ -61,6 +61,15 @@ export function SetupPage({ pricingOnly = false }) {
   const priceFormForMode = pricingMode === "driver" ? driverPriceForm : priceForm;
   const priceGroupsForMode = pricingMode === "driver" ? driverPriceGroups : companyPriceGroups;
   const priceForMode = price => pricingMode === "driver" ? price.truckSalaryUnitPrice : price.companyUnitPrice;
+  const bulkRouteOrder = bulkPriceForm.truckType === "With Crane" ? CRANE_LOCATION_ORDER : NO_CRANE_LOCATION_ORDER;
+  const bulkProvinceGroups = [];
+  const seenBulkProvinces = new Map();
+  for (const location of bulkRouteOrder) {
+    const match = location.match(/\(([^)]+)\)$/);
+    const province = match ? match[1] : "Other";
+    if (!seenBulkProvinces.has(province)) { seenBulkProvinces.set(province, []); bulkProvinceGroups.push(province); }
+    seenBulkProvinces.get(province).push(location);
+  }
   const samePriceRouteAndDate = (price, candidate) => fromLocationMatchKey(price.fromLocation) === fromLocationMatchKey(candidate.fromLocation)
     && locationBaseKey(price.toLocation) === locationBaseKey(candidate.toLocation)
     && price.truckType === candidate.truckType
@@ -365,9 +374,9 @@ export function SetupPage({ pricingOnly = false }) {
               <div className="mb-4 max-w-xl"><Field label="Find a route"><Input type="search" value={setupLocationSearch} onChange={(event) => setSetupLocationSearch(event.target.value)} placeholder="Search destination" /></Field></div>
               <div className="grid max-h-[680px] gap-3 overflow-auto pr-1">
                 {priceGroupsForMode.map((group) => <section key={group.key} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                  <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 px-4 py-3"><div><h3 className="font-black text-slate-900">{group.fromLocation} → {group.toLocation}</h3><p className="mt-0.5 text-xs font-semibold text-slate-500">{truckTypeLabel(group.truckType)} · {group.versions.length} dated price{group.versions.length === 1 ? "" : "s"}</p></div><div className="text-right"><div className="text-[10px] font-black uppercase tracking-wide text-slate-500">Current price</div><div className="text-lg font-black text-teal-900">{group.activePrice ? `$ ${unitMoney(priceForMode(group.activePrice))}` : "No active price"}</div><div className="text-xs text-slate-500">{group.activePrice ? `Effective ${formatDate(priceEffectiveDate(group.activePrice))}` : "Add a price above"}</div></div></div>
-                  <div className="divide-y divide-slate-100">{group.versions.map((price) => <div key={price.id} className={`grid gap-3 p-3 md:grid-cols-[130px_1fr_auto] md:items-center ${price.id === group.activePrice?.id ? "bg-teal-50/50" : "bg-white"}`}>
-                    <div className="font-bold text-slate-800">{formatDate(priceEffectiveDate(price))}{price.id === group.activePrice?.id && <span className="ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-800">Current</span>}{price.active === false && <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-500">Inactive</span>}</div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 px-4 py-3"><div><h3 className="font-black text-slate-900">{group.fromLocation} → {group.toLocation}</h3><p className="mt-0.5 text-xs font-semibold text-slate-500">{truckTypeLabel(group.truckType)} · {group.versions.length} dated price{group.versions.length === 1 ? "" : "s"}</p></div><div className="text-right"><div className="text-[10px] font-black uppercase tracking-wide text-slate-500">{group.activePrice ? "Current price" : group.upcomingPrice ? "Upcoming price" : "Price status"}</div><div className="text-lg font-black text-teal-900">{group.activePrice ? `$ ${unitMoney(priceForMode(group.activePrice))}` : group.upcomingPrice ? `$ ${unitMoney(priceForMode(group.upcomingPrice))}` : "No active price"}</div><div className="text-xs text-slate-500">{group.activePrice ? `Effective ${formatDate(priceEffectiveDate(group.activePrice))}` : group.upcomingPrice ? `Starts ${formatDate(priceEffectiveDate(group.upcomingPrice))}` : "Add a price above"}</div></div></div>
+                  <div className="divide-y divide-slate-100">{group.versions.map((price) => <div key={price.id} className={`grid gap-3 p-3 md:grid-cols-[minmax(220px,260px)_1fr_auto] md:items-center ${price.id === group.activePrice?.id ? "bg-teal-50/50" : "bg-white"}`}>
+                    <div className="flex flex-wrap items-center gap-2 font-bold text-slate-800"><span>{formatDate(priceEffectiveDate(price))}</span>{price.id === group.activePrice?.id && <span className="rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-800">Current</span>}{price.id === group.upcomingPrice?.id && <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-black text-sky-800">Upcoming</span>}{price.active === false && <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-500">Inactive</span>}</div>
                     <div className="text-sm text-slate-600">{Number(price.distanceKm || 0).toFixed(1)} KM · {pricingMode === "driver" ? "Driver" : "Company"} $ {unitMoney(priceForMode(price))}</div>
                     <div className="flex gap-2"><Button type="button" variant="secondary" onClick={() => { if (pricingMode === "driver") setDriverPriceForm({ id: price.id, fromLocation: price.fromLocation, toLocation: price.toLocation, truckType: price.truckType, distanceKm: price.distanceKm, truckSalaryUnitPrice: price.truckSalaryUnitPrice, effectiveDate: priceEffectiveDate(price) }); else setPriceForm({ ...price, effectiveDate: priceEffectiveDate(price) }); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</Button><Button type="button" variant="danger" onClick={() => deletePrice(price)}>Delete</Button></div>
                   </div>)}</div>
@@ -379,204 +388,34 @@ export function SetupPage({ pricingOnly = false }) {
 
           {activeSection === "pricing" && pricingView === "bulk" && (
             <Panel>
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-bold">Bulk Update</h2><p className="mt-1 text-sm text-slate-500">Review each route and affected delivery rows before applying.</p></div><Button type="button" variant="secondary" onClick={() => setPricingView("home")}>← Back to price tasks</Button></div>
-              <div className="mb-4 flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
-                <div>
-                  <h2 className="text-lg font-bold">Bulk Price Update</h2>
-                  <p className="mt-1 text-sm font-bold text-slate-500">
-                    Paste fixed system locations and new prices. The system will block unknown or duplicated locations before updating.
-                  </p>
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-black">Bulk Update</h2><p className="mt-1 text-sm text-slate-500">Choose one price type, select routes, and enter each price beside its route.</p></div><Button type="button" variant="secondary" onClick={() => setPricingView("home")}>← Back to price tasks</Button></div>
+
+              <section className="mb-4 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                <div className="mb-3 flex items-center gap-2"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-xs font-black text-white">1</span><h3 className="font-black text-slate-900">Choose what to update</h3></div>
+                <div className="mb-4 grid gap-3 sm:grid-cols-2">
+                  {[["company", "Company Price", "Update the amount paid to the company."], ["driver", "Driver Price", "Update the amount paid to the driver."]].map(([value, label, help]) => <button key={value} type="button" aria-pressed={bulkPriceForm.priceType === value} onClick={() => setBulkPriceForm((form) => ({ ...form, priceType: value, pricesText: "" }))} className={`rounded-xl border p-4 text-left transition ${bulkPriceForm.priceType === value ? "border-teal-600 bg-teal-50 ring-2 ring-teal-100" : "border-slate-200 bg-white hover:border-slate-400"}`}><span className="block font-black text-slate-900">{label}</span><span className="mt-1 block text-sm text-slate-500">{help}</span></button>)}
                 </div>
-                <span className="rounded-full bg-teal-50 px-3 py-1 text-sm font-black text-teal-800">
-                  {bulkPriceRows.filter((row) => row.valid).length} ready / {bulkPriceRows.length} rows
-                </span>
-              </div>
-
-              <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-                <Field label="Price Update Type">
-                  <Select value={bulkPriceForm.priceType} onChange={(e) => setBulkPriceForm({ ...bulkPriceForm, priceType: e.target.value })}>
-                    <option value="both">Company + Driver</option>
-                    <option value="company">Company Price Only</option>
-                    <option value="driver">Driver Price Only</option>
-                  </Select>
-                </Field>
-                <Field label="Truck Type">
-                  <Select value={bulkPriceForm.truckType} onChange={(e) => { setBulkPriceForm({ ...bulkPriceForm, truckType: e.target.value }); setBulkLocationFilter(""); }}>
-                    <option value="With Crane">Crane</option>
-                    <option value="Without Crane">No Crane</option>
-                  </Select>
-                </Field>
-                <Field label="Effective Date">
-                  <Input type="date" required value={bulkPriceForm.effectiveDate} onChange={(e) => setBulkPriceForm({ ...bulkPriceForm, effectiveDate: e.target.value })} />
-                  {bulkExistingDates.length > 0 && (
-                    <div className="mt-1 flex flex-wrap gap-1">
-                      {bulkExistingDates.map((d) => (
-                        <button key={d} type="button"
-                          onClick={() => setBulkPriceForm((f) => ({ ...f, effectiveDate: d }))}
-                          className={`rounded px-2 py-0.5 text-xs font-medium border transition-colors ${d === bulkPriceForm.effectiveDate ? "bg-teal-600 text-white border-teal-600" : "bg-white text-slate-600 border-slate-300 hover:border-teal-400 hover:text-teal-700"}`}>
-                          {formatDate(d)}
-                        </button>
-                      ))}
-                    </div>
-                  )}
-                </Field>
-                <Field label="From Location">
-                  <Input placeholder={data.settings.defaultFromLocation || "Warehouse-09"} value={bulkPriceForm.fromLocation} onChange={(e) => setBulkPriceForm({ ...bulkPriceForm, fromLocation: e.target.value })} />
-                </Field>
-              </div>
-
-              {(() => {
-                const order = bulkPriceForm.truckType === "With Crane" ? CRANE_LOCATION_ORDER : NO_CRANE_LOCATION_ORDER;
-                const provinceGroups = [];
-                const seen = new Map();
-                for (const loc of order) {
-                  const m = loc.match(/\(([^)]+)\)$/);
-                  const prov = m ? m[1] : "Other";
-                  if (!seen.has(prov)) { seen.set(prov, []); provinceGroups.push(prov); }
-                  seen.get(prov).push(loc);
-                }
-                return (
-                  <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                    <p className="text-xs text-slate-500 font-medium mb-2">Click a province to fill the Location box, then paste your prices:</p>
-                    <div className="flex flex-wrap gap-2">
-                      {provinceGroups.map((prov) => {
-                        const locs = seen.get(prov);
-                        return (
-                          <button key={prov} type="button"
-                            onClick={() => setBulkPriceForm((f) => ({ ...f, locationsText: locs.join("\n"), pricesText: "", driverPricesText: "", rowsText: "" }))}
-                            className="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-teal-50 hover:border-teal-500 hover:text-teal-700 transition">
-                            {prov} <span className="text-xs font-normal text-slate-400">({locs.length})</span>
-                          </button>
-                        );
-                      })}
-                      <button type="button"
-                        onClick={() => setBulkPriceForm((f) => ({ ...f, locationsText: order.join("\n"), pricesText: "", driverPricesText: "", rowsText: "" }))}
-                        className="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-sm font-semibold hover:bg-teal-700 transition">
-                        All <span className="text-xs font-normal opacity-80">({order.length})</span>
-                      </button>
-                    </div>
-                  </div>
-                );
-              })()}
-
-              <div className="mt-4 grid gap-3 lg:grid-cols-[0.9fr_1.3fr]">
-                <div>
-                  <div className={`grid gap-3 ${bulkPriceForm.priceType === "both" ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
-                    <Field label="Location">
-                      <textarea
-                        className="min-h-[260px] w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold shadow-sm outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
-                        placeholder={"KH.Dangkao (PP)\nKH.Mean Chey (PP)\nD.Ang Snuol (Kandal)"}
-                        value={bulkPriceForm.locationsText}
-                        onChange={(e) => setBulkPriceForm({ ...bulkPriceForm, locationsText: e.target.value, rowsText: "" })}
-                      />
-                    </Field>
-                    <Field label={bulkPriceForm.priceType === "driver" ? "Driver Price" : "Company Price"}>
-                      <textarea
-                        className="min-h-[260px] w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold shadow-sm outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
-                        placeholder={"7.51\n7.89\n9.12"}
-                        value={bulkPriceForm.pricesText}
-                        onChange={(e) => setBulkPriceForm({ ...bulkPriceForm, pricesText: e.target.value })}
-                      />
-                    </Field>
-                    {bulkPriceForm.priceType === "both" && (
-                      <Field label="Driver Price">
-                        <textarea
-                          className="min-h-[260px] w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-bold shadow-sm outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-100"
-                          placeholder={"7.00\n7.20\n8.40"}
-                          value={bulkPriceForm.driverPricesText}
-                          onChange={(e) => setBulkPriceForm({ ...bulkPriceForm, driverPricesText: e.target.value })}
-                        />
-                      </Field>
-                    )}
-                  </div>
-                  {(() => {
-                    const locCount = (bulkPriceForm.locationsText || bulkPriceForm.rowsText).split(/\r?\n/).map(l => l.trim()).filter(Boolean).length;
-                    const priceCount = bulkPriceForm.pricesText.split(/\r?\n/).map(l => l.trim()).filter(Boolean).length;
-                    const driverCount = bulkPriceForm.priceType === "both" ? bulkPriceForm.driverPricesText.split(/\r?\n/).map(l => l.trim()).filter(Boolean).length : priceCount;
-                    if (locCount === 0 && priceCount === 0) return null;
-                    const mismatch = locCount !== priceCount || (bulkPriceForm.priceType === "both" && locCount !== driverCount);
-                    return mismatch ? (
-                      <div className="mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-bold text-red-700">
-                        {locCount} location{locCount !== 1 ? "s" : ""} but {priceCount} price{priceCount !== 1 ? "s" : ""}
-                        {bulkPriceForm.priceType === "both" && locCount !== driverCount ? ` and ${driverCount} driver price${driverCount !== 1 ? "s" : ""}` : ""}
-                        {" "}— counts must match exactly.
-                      </div>
-                    ) : (
-                      <div className="mt-2 rounded-lg border border-teal-200 bg-teal-50 px-3 py-2 text-sm font-bold text-teal-700">
-                        {locCount} location{locCount !== 1 ? "s" : ""} and {priceCount} price{priceCount !== 1 ? "s" : ""} — counts match ✓
-                      </div>
-                    );
-                  })()}
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    {(() => {
-                      const locCount = (bulkPriceForm.locationsText || bulkPriceForm.rowsText).split(/\r?\n/).map(l => l.trim()).filter(Boolean).length;
-                      const priceCount = bulkPriceForm.pricesText.split(/\r?\n/).map(l => l.trim()).filter(Boolean).length;
-                      const driverCount = bulkPriceForm.priceType === "both" ? bulkPriceForm.driverPricesText.split(/\r?\n/).map(l => l.trim()).filter(Boolean).length : priceCount;
-                      const countMismatch = locCount > 0 && (locCount !== priceCount || (bulkPriceForm.priceType === "both" && locCount !== driverCount));
-                      return (
-                        <Button type="button" onClick={buildBulkPriceReview} disabled={bulkPriceRows.length < 1 || bulkPriceRows.some((row) => !row.valid) || countMismatch}>
-                          Review price update
-                        </Button>
-                      );
-                    })()}
-                    <Button type="button" variant="secondary" onClick={() => setBulkPriceForm({ ...bulkPriceForm, locationsText: "", pricesText: "", driverPricesText: "", rowsText: "" })}>
-                      Clear
-                    </Button>
-                    <Button type="button" variant="danger" onClick={deletePricesByDate}>
-                      Delete All Prices for This Date
-                    </Button>
-                  </div>
-                  <p className="mt-3 text-xs font-bold text-slate-500">
-                    Paste the same number of rows in Location and Price. All rows must match an existing system location before Apply is enabled.
-                  </p>
+                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+                  <Field label="Truck type"><Select value={bulkPriceForm.truckType} onChange={(event) => { setBulkPriceForm((form) => ({ ...form, truckType: event.target.value, locationsText: "", pricesText: "", rowsText: "" })); setBulkLocationSearch(""); }}><option value="With Crane">Crane</option><option value="Without Crane">No Crane</option></Select></Field>
+                  <Field label="Effective date from"><Input type="date" required value={bulkPriceForm.effectiveDate} onChange={(event) => setBulkPriceForm((form) => ({ ...form, effectiveDate: event.target.value }))} /></Field>
+                  <Field label="From location"><Input placeholder={data.settings.defaultFromLocation || "Warehouse-09"} value={bulkPriceForm.fromLocation} onChange={(event) => setBulkPriceForm((form) => ({ ...form, fromLocation: event.target.value, locationsText: "", pricesText: "" }))} /></Field>
+                  <div className="self-end text-sm font-semibold text-slate-600">{bulkPriceForm.priceType === "driver" ? "Driver" : "Company"} prices · {truckTypeLabel(bulkPriceForm.truckType)}</div>
                 </div>
+              </section>
 
-                <div className="overflow-auto rounded-xl border border-slate-200">
-                  <table className="w-full min-w-[760px] border-collapse bg-white text-sm">
-                    <thead className="bg-slate-900 text-white">
-                      <tr>
-                        <th className="px-3 py-3 text-left font-black">Pasted Location</th>
-                        <th className="px-3 py-3 text-left font-black">System Location</th>
-                        <th className="px-3 py-3 text-right font-black">Old Price</th>
-                        <th className="px-3 py-3 text-right font-black">New Price</th>
-                        <th className="px-3 py-3 text-left font-black">Comparison</th>
-                        <th className="px-3 py-3 text-center font-black">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {bulkPriceRows.map((row) => (
-                        <tr key={row.line} className="border-b border-slate-100 odd:bg-white even:bg-slate-50">
-                          <td className="px-3 py-3 font-bold">{row.rawLocation || `Line ${row.line}`}</td>
-                          <td className="px-3 py-3 font-bold text-teal-800">{row.toLocation || "No match"}</td>
-                          <td className="px-3 py-3 text-right">
-                            {bulkPriceForm.priceType === "both"
-                              ? `$ ${unitMoney(row.currentCompanyUnitPrice)} / $ ${unitMoney(row.currentTruckSalaryUnitPrice)}`
-                              : `$ ${unitMoney(row.oldPrice)}`}
-                          </td>
-                          <td className="px-3 py-3 text-right font-black">
-                            {bulkPriceForm.priceType === "both"
-                              ? `${row.companyUnitPrice === "" ? "Missing" : `$ ${unitMoney(row.companyUnitPrice)}`} / ${row.truckSalaryUnitPrice === "" ? "Missing" : `$ ${unitMoney(row.truckSalaryUnitPrice)}`}`
-                              : row.newPrice === "" ? "Missing" : `$ ${unitMoney(row.newPrice)}`}
-                          </td>
-                          <td className="px-3 py-3 font-bold">{row.compareText}</td>
-                          <td className="px-3 py-3 text-center">
-                            <span className={`rounded-full px-2 py-0.5 text-xs font-black ${row.valid ? "bg-teal-100 text-teal-800" : "bg-rose-100 text-rose-700"}`}>
-                              {row.statusText || (row.valid ? "Approve" : "Check")}
-                            </span>
-                          </td>
-                        </tr>
-                      ))}
-                      {bulkPriceRows.length === 0 && (
-                        <tr>
-                          <td className="px-3 py-6 text-center text-sm font-bold text-slate-500" colSpan="6">
-                            Paste locations and prices to verify before applying.
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
+              <section className="rounded-2xl border border-slate-200 p-4">
+                <div className="mb-3 flex items-center gap-2"><span className="flex h-7 w-7 items-center justify-center rounded-full bg-slate-900 text-xs font-black text-white">2</span><h3 className="font-black text-slate-900">Enter prices in the same order</h3><span className="ml-auto text-xs font-bold text-slate-500">{bulkPriceRows.filter((row) => row.valid).length} ready / {bulkPriceRows.length} routes</span></div>
+                <p className="mb-3 text-sm text-slate-600">Choose a province or All to fill the route list, then enter prices in the matching order.</p>
+                <div className="mb-3 flex flex-wrap gap-2">{bulkProvinceGroups.map((province) => { const provinceLocations = seenBulkProvinces.get(province); return <button key={province} type="button" onClick={() => setBulkPriceForm((form) => ({ ...form, locationsText: provinceLocations.join("\n"), pricesText: "", rowsText: "" }))} className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700 transition hover:border-teal-500 hover:bg-teal-50">{province} <span className="text-xs text-slate-400">({provinceLocations.length})</span></button>; })}<button type="button" onClick={() => setBulkPriceForm((form) => ({ ...form, locationsText: bulkRouteOrder.join("\n"), pricesText: "", rowsText: "" }))} className="rounded-lg border border-teal-700 bg-teal-700 px-3 py-2 text-sm font-bold text-white hover:bg-teal-800">All ({bulkRouteOrder.length})</button></div>
+                <div className="grid gap-3 lg:grid-cols-2">
+                  <Field label="Routes"><textarea className="min-h-48 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 shadow-sm outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-100" placeholder={"KH.Dangkao (PP)\nKH.Mean Chey (PP)\nD.Ang Snuol (Kandal)"} value={bulkPriceForm.locationsText} onChange={(event) => setBulkPriceForm((form) => ({ ...form, locationsText: event.target.value, pricesText: "", rowsText: "" }))} /></Field>
+                  <Field label={bulkPriceForm.priceType === "driver" ? "Driver prices (one per line)" : "Company prices (one per line)"}><textarea className="min-h-48 w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-semibold text-slate-900 shadow-sm outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-100" placeholder={"7.51\n7.89\n9.12"} value={bulkPriceForm.pricesText} onChange={(event) => setBulkPriceForm((form) => ({ ...form, pricesText: event.target.value }))} /></Field>
                 </div>
-              </div>
+                {(() => { const locationsCount = (bulkPriceForm.locationsText || "").split(/\r?\n/).map((line) => line.trim()).filter(Boolean).length; const pricesCount = bulkPriceForm.pricesText.split(/\r?\n/).map((line) => line.trim()).filter(Boolean).length; if (!locationsCount && !pricesCount) return null; return <p className={`mt-3 rounded-lg px-3 py-2 text-sm font-bold ${locationsCount === pricesCount ? "bg-teal-50 text-teal-800" : "bg-rose-50 text-rose-700"}`}>{locationsCount} routes · {pricesCount} prices {locationsCount === pricesCount ? "— counts match" : "— counts must match"}</p>; })()}
+                <div className="mt-4 overflow-auto rounded-xl border border-slate-200"><table className="w-full min-w-[700px] border-collapse bg-white text-sm"><thead className="bg-slate-900 text-white"><tr><th className="px-3 py-3 text-left">Entered route</th><th className="px-3 py-3 text-left">Matched route</th><th className="px-3 py-3 text-right">Current price</th><th className="px-3 py-3 text-right">New price</th><th className="px-3 py-3 text-left">Check</th></tr></thead><tbody>{bulkPriceRows.map((row) => <tr key={row.line} className="border-t border-slate-100 odd:bg-white even:bg-slate-50"><td className="px-3 py-2.5 font-semibold">{row.rawLocation}</td><td className="px-3 py-2.5 font-bold text-teal-800">{row.toLocation || "No match"}</td><td className="px-3 py-2.5 text-right">{row.hasCurrentPrice ? `$ ${unitMoney(row.oldPrice)}` : "No price"}</td><td className="px-3 py-2.5 text-right font-black">{row.newPrice === "" ? "Missing" : `$ ${unitMoney(row.newPrice)}`}</td><td className="px-3 py-2.5"><span className={`rounded-full px-2 py-1 text-xs font-black ${row.valid ? "bg-teal-100 text-teal-800" : "bg-rose-100 text-rose-700"}`}>{row.statusText}</span></td></tr>)}{!bulkPriceRows.length && <tr><td colSpan="5" className="px-3 py-6 text-center text-sm text-slate-500">Choose a province or enter route names to begin.</td></tr>}</tbody></table></div>
+                <div className="mt-4 flex flex-wrap items-center gap-2"><Button type="button" onClick={buildBulkPriceReview} disabled={bulkPriceRows.length < 1 || bulkPriceRows.some((row) => !row.valid)}>Review price update</Button><Button type="button" variant="secondary" onClick={() => setBulkPriceForm((form) => ({ ...form, locationsText: "", pricesText: "", rowsText: "" }))}>Clear</Button></div>
+              </section>
+              <details className="mt-4 rounded-xl border border-rose-200 bg-rose-50/50 p-4"><summary className="cursor-pointer text-sm font-black text-rose-800">More actions: delete all prices for this date</summary><p className="mt-2 text-sm text-slate-600">This removes all {truckTypeLabel(bulkPriceForm.truckType)} price entries with the selected effective date, across every route. Previously saved delivery amounts remain unchanged.</p><div className="mt-3"><Button type="button" variant="danger" onClick={deletePricesByDate}>Delete all prices for {formatDate(bulkPriceForm.effectiveDate)}</Button></div></details>
             </Panel>
           )}
 

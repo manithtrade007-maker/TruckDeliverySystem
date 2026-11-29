@@ -2235,12 +2235,12 @@ async function api(req, res, url, role = "admin") {
   if (req.method === "POST" && url.pathname === "/api/prices/bulk") {
     const body = await readBody(req);
     const result = await updateData((data) => {
-      const priceType = normalizeText(body.priceType || "both");
+      const priceType = normalizeText(body.priceType || "company");
       const truckType = normalizeText(body.truckType);
       const effectiveDate = normalizeText(body.effectiveDate);
       const fromLocation = normalizeText(body.fromLocation || data.settings.defaultFromLocation);
       const rows = Array.isArray(body.rows) ? body.rows : [];
-      if (!["company", "driver", "both"].includes(priceType)) throw new Error("Price type is required.");
+      if (!["company", "driver"].includes(priceType)) throw new Error("Choose either Company Price or Driver Price for a bulk update.");
       if (!truckType) throw new Error("Truck type is required.");
       if (!/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)) throw new Error("Effective Date is required.");
       if (rows.length < 1) throw new Error("Paste at least one price row.");
@@ -2280,10 +2280,10 @@ async function api(req, res, url, role = "admin") {
           priceType === "company"
             ? toNumber(currentPrice?.truckSalaryUnitPrice)
             : toNumber(row.truckSalaryUnitPrice);
-        if ((priceType === "company" || priceType === "both") && companyUnitPrice <= 0) {
+        if (priceType === "company" && companyUnitPrice <= 0) {
           throw new Error(`Company price is required for ${toLocation}.`);
         }
-        if ((priceType === "driver" || priceType === "both") && truckSalaryUnitPrice < 0) {
+        if (priceType === "driver" && truckSalaryUnitPrice < 0) {
           throw new Error(`Driver price is invalid for ${toLocation}.`);
         }
         const price = {
