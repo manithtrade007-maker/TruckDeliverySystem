@@ -1024,11 +1024,6 @@ export function DataEntryPage() {
                   <Field label="QTY(T)">
                     <Input ref={qtyTonInputRef} type="number" step="0.00001" min="0.00001" max="30" required disabled={!canEditRows} style={qtyTonError ? { borderColor: "#ef4444", backgroundColor: "#fef2f2" } : activeField === "qtyTon" ? { backgroundColor: "#fef08a" } : {}} onFocus={() => setActiveField("qtyTon")} onBlur={() => setActiveField("")} value={deliveryForm.qtyTon} onChange={(e) => setDeliveryForm({ ...deliveryForm, qtyTon: e.target.value })} />
                     {qtyTonError && <div className="mt-1 text-[11px] font-black text-red-600">{qtyTonError}</div>}
-                    {selectedPrice && qtyTonValid && (
-                      <div className="mt-1 text-[11px] font-black text-teal-700">
-                        {Number(deliveryForm.qtyTon).toFixed(3)}T × ${unitMoney(selectedPrice.companyUnitPrice)} = <span className="text-teal-900">${money(Number(deliveryForm.qtyTon) * Number(selectedPrice.companyUnitPrice))}</span>
-                      </div>
-                    )}
                   </Field>
                   <Field label="Unit Price"><Input disabled value={selectedPrice ? `$${unitMoney(selectedPrice.companyUnitPrice)}` : ""} readOnly /></Field>
                   {(duplicateInvoice || truckMissing || truckTypeMismatch || missingPrice) && (
@@ -1055,6 +1050,11 @@ export function DataEntryPage() {
                     )}
                   </div>
                 </form>
+                {selectedPrice && qtyTonValid && (
+                  <div className="mt-3 text-sm font-black text-teal-700">
+                    {Number(deliveryForm.qtyTon).toFixed(3)}T × ${unitMoney(selectedPrice.companyUnitPrice)} = <span className="text-teal-900">${money(Number(deliveryForm.qtyTon) * Number(selectedPrice.companyUnitPrice))}</span>
+                  </div>
+                )}
               </Panel>
 
           <Panel className="lg:col-span-2">
