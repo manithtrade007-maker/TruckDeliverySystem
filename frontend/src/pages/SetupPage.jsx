@@ -19,7 +19,7 @@ export function SetupPage({ pricingOnly = false }) {
   const [creatingBackup, setCreatingBackup] = useState(false);
   const [retryingTelegram, setRetryingTelegram] = useState(false);
   const [retryTelegramError, setRetryTelegramError] = useState("");
-  const [pricingView, setPricingView] = useState("workspace");
+  const [pricingView, setPricingView] = useState("home");
   const [pricingReview, setPricingReview] = useState(null);
   const loadRecoveryStatus = () => api("/api/recovery/status").then(setRecoveryStatus).catch(() => setRecoveryStatus(null));
   useEffect(() => {
@@ -60,7 +60,7 @@ export function SetupPage({ pricingOnly = false }) {
   const activeSection = pricingOnly ? "pricing" : setupSection;
   const priceFormForMode = pricingMode === "driver" ? driverPriceForm : priceForm;
   const priceGroupsForMode = pricingMode === "driver" ? driverPriceGroups : companyPriceGroups;
-  const rateForMode = price => pricingMode === "driver" ? price.truckSalaryUnitPrice : price.companyUnitPrice;
+  const priceForMode = price => pricingMode === "driver" ? price.truckSalaryUnitPrice : price.companyUnitPrice;
   const samePriceRouteAndDate = (price, candidate) => fromLocationMatchKey(price.fromLocation) === fromLocationMatchKey(candidate.fromLocation)
     && locationBaseKey(price.toLocation) === locationBaseKey(candidate.toLocation)
     && price.truckType === candidate.truckType
@@ -137,7 +137,7 @@ export function SetupPage({ pricingOnly = false }) {
   const reviewCandidates = pricingReview?.kind === "bulk" ? pricingReview.candidates : pricingReview?.candidate ? [pricingReview.candidate] : [];
   const reviewFirst = reviewCandidates[0];
   const reviewPrevious = pricingReview?.kind === "single" ? pricingReview.currentPrice : null;
-  const reviewType = pricingReview?.mode === "driver" ? "Driver rate" : pricingReview?.mode === "company" ? "Company rate" : "Company and driver rates";
+  const reviewType = pricingReview?.mode === "driver" ? "Driver price" : pricingReview?.mode === "company" ? "Company price" : "Company and driver prices";
   const reviewEffectiveDate = reviewFirst?.effectiveDate ? formatDate(reviewFirst.effectiveDate) : "";
   const PageWrapper = pricingOnly ? "div" : "main";
   return (
@@ -314,21 +314,34 @@ export function SetupPage({ pricingOnly = false }) {
             </Panel>
           )}
 
-          {activeSection === "pricing" && pricingView === "workspace" && (
+          {activeSection === "pricing" && pricingView === "home" && (
+            <Panel>
+              <div className="mb-5"><h2 className="text-xl font-black text-slate-950">Choose a price task</h2><p className="mt-1 text-sm text-slate-600">Select one area. The next screen will focus only on that task.</p></div>
+              <div className="grid gap-4 md:grid-cols-3">
+                {[
+                  { key: "company", title: "Company Prices", detail: "Add, edit, delete, and review company prices by route.", color: "teal" },
+                  { key: "driver", title: "Driver Prices", detail: "Add, edit, delete, and review driver prices by route.", color: "sky" },
+                  { key: "bulk", title: "Bulk Update", detail: "Update prices for several routes in one operation.", color: "amber" },
+                ].map((card) => <button key={card.key} type="button" onClick={() => { if (card.key === "bulk") setPricingView("bulk"); else { setPricingMode(card.key); setPricingView(card.key); } }} className={`group min-h-44 rounded-2xl border p-5 text-left transition hover:-translate-y-0.5 hover:shadow-md ${card.color === "teal" ? "border-teal-200 bg-teal-50/60 hover:border-teal-500" : card.color === "sky" ? "border-sky-200 bg-sky-50/60 hover:border-sky-500" : "border-amber-200 bg-amber-50/60 hover:border-amber-500"}`}>
+                  <span className={`mb-4 flex h-11 w-11 items-center justify-center rounded-xl text-xl font-black ${card.color === "teal" ? "bg-teal-700 text-white" : card.color === "sky" ? "bg-sky-700 text-white" : "bg-amber-500 text-white"}`}>{card.key === "bulk" ? "↗" : "$"}</span>
+                  <span className="block text-lg font-black text-slate-950">{card.title}</span><span className="mt-1 block text-sm leading-5 text-slate-600">{card.detail}</span><span className="mt-4 block text-sm font-black text-slate-700 group-hover:text-teal-800">Open →</span>
+                </button>)}
+              </div>
+            </Panel>
+          )}
+
+          {activeSection === "pricing" && (pricingView === "company" || pricingView === "driver") && (
             <Panel>
               <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
-                <div><h2 className="text-xl font-black">Pricing workspace</h2><p className="mt-1 text-sm text-slate-500">Choose a price type, select a route, then review the effect before saving.</p></div>
-                <Button type="button" variant="secondary" onClick={() => setPricingView("bulk")}>Bulk update</Button>
+                <div><h2 className="text-xl font-black">{pricingView === "company" ? "Company Prices" : "Driver Prices"}</h2><p className="mt-1 text-sm text-slate-500">Manage this price type only. Review delivery impact before saving.</p></div>
+                <Button type="button" variant="secondary" onClick={() => setPricingView("home")}>← Back to price tasks</Button>
               </div>
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                <div className="flex gap-2" role="group" aria-label="Price type">
-                  {[["company", "Company rate"], ["driver", "Driver rate"]].map(([value, label]) => <button key={value} type="button" aria-pressed={pricingMode === value} onClick={() => setPricingMode(value)} className={`min-h-10 rounded-lg px-4 py-2 text-sm font-black ${pricingMode === value ? "bg-slate-900 text-white" : "bg-white text-slate-600 hover:bg-slate-100"}`}>{label}</button>)}
-                </div>
+              <div className="mb-5 flex flex-wrap items-center justify-end gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
                 <div className="flex flex-wrap gap-2 text-xs font-black"><span className="rounded-full bg-teal-100 px-3 py-1.5 text-teal-900">Crane {priceGroupsForMode.filter((group) => group.activePrice && group.truckType === "With Crane").length}</span><span className="rounded-full bg-sky-100 px-3 py-1.5 text-sky-900">No Crane {priceGroupsForMode.filter((group) => group.activePrice && group.truckType === "Without Crane").length}</span><span className="rounded-full bg-white px-3 py-1.5 text-slate-700">{priceGroupsForMode.length} routes</span></div>
               </div>
 
               <section className="mb-5 rounded-2xl border border-teal-200 bg-teal-50/50 p-4">
-                <div className="mb-3"><h3 className="font-black text-slate-900">{priceFormForMode.id ? "Edit route rate" : "Add a route rate"}</h3><p className="mt-1 text-xs text-slate-600">Saving creates or updates a dated rate. Delivery rows that would change are counted in the review.</p></div>
+                <div className="mb-3"><h3 className="font-black text-slate-900">{priceFormForMode.id ? "Edit route price" : "Add a route price"}</h3><p className="mt-1 text-xs text-slate-600">After you confirm, the system applies this dated price and recalculates matching saved deliveries from its effective date.</p></div>
                 <form className="grid gap-3" onSubmit={(event) => { event.preventDefault(); buildSinglePriceReview(); }}>
                   <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
                     <Field label="From location"><Input required value={priceFormForMode.fromLocation} onChange={(event) => pricingMode === "driver" ? setDriverPriceForm({ ...driverPriceForm, fromLocation: event.target.value }) : setPriceForm({ ...priceForm, fromLocation: event.target.value })} placeholder={data.settings.defaultFromLocation || "Warehouse"} /></Field>
@@ -338,30 +351,35 @@ export function SetupPage({ pricingOnly = false }) {
                   </div>
                   <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
                     <Field label="Distance (KM)"><Input type="number" min="0" step="0.1" value={priceFormForMode.distanceKm} onChange={(event) => pricingMode === "driver" ? setDriverPriceForm({ ...driverPriceForm, distanceKm: event.target.value }) : setPriceForm({ ...priceForm, distanceKm: event.target.value })} placeholder="e.g. 25.5" /></Field>
-                    <Field label={`${pricingMode === "driver" ? "Driver" : "Company"} rate ($)`}><Input type="number" min="0" step="0.001" required value={pricingMode === "driver" ? driverPriceForm.truckSalaryUnitPrice : priceForm.companyUnitPrice} onChange={(event) => pricingMode === "driver" ? setDriverPriceForm({ ...driverPriceForm, truckSalaryUnitPrice: event.target.value }) : setPriceForm({ ...priceForm, companyUnitPrice: event.target.value })} placeholder="e.g. 7.500" /></Field>
+                    <Field label={`${pricingMode === "driver" ? "Driver" : "Company"} price ($)`}><Input type="number" min="0" step="0.001" required value={pricingMode === "driver" ? driverPriceForm.truckSalaryUnitPrice : priceForm.companyUnitPrice} onChange={(event) => pricingMode === "driver" ? setDriverPriceForm({ ...driverPriceForm, truckSalaryUnitPrice: event.target.value }) : setPriceForm({ ...priceForm, companyUnitPrice: event.target.value })} placeholder="e.g. 7.500" /></Field>
                     <div className="flex gap-2">{priceFormForMode.id && <Button type="button" variant="secondary" onClick={() => pricingMode === "driver" ? setDriverPriceForm({ id: "", fromLocation: data.settings.defaultFromLocation || "", toLocation: "", truckType: "With Crane", distanceKm: "", truckSalaryUnitPrice: "", effectiveDate: today() }) : setPriceForm({ id: "", fromLocation: data.settings.defaultFromLocation || "", toLocation: "", truckType: "With Crane", distanceKm: "", companyUnitPrice: "", truckSalaryUnitPrice: "", effectiveDate: today() })}>Cancel edit</Button>}<Button type="submit">Review before saving</Button></div>
                   </div>
                 </form>
               </section>
 
+              <div className="mb-4 grid gap-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm sm:grid-cols-2">
+                <p className="text-slate-700"><span className="font-black">Save a price:</span> the review shows how many saved deliveries would be recalculated.</p>
+                <p className="text-slate-700"><span className="font-black">Delete a price:</span> removes or deactivates it in the price list; saved delivery prices and amounts stay unchanged.</p>
+              </div>
+
               <div className="mb-4 max-w-xl"><Field label="Find a route"><Input type="search" value={setupLocationSearch} onChange={(event) => setSetupLocationSearch(event.target.value)} placeholder="Search destination" /></Field></div>
               <div className="grid max-h-[680px] gap-3 overflow-auto pr-1">
                 {priceGroupsForMode.map((group) => <section key={group.key} className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
-                  <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 px-4 py-3"><div><h3 className="font-black text-slate-900">{group.fromLocation} → {group.toLocation}</h3><p className="mt-0.5 text-xs font-semibold text-slate-500">{truckTypeLabel(group.truckType)} · {group.versions.length} dated rate{group.versions.length === 1 ? "" : "s"}</p></div><div className="text-right"><div className="text-[10px] font-black uppercase tracking-wide text-slate-500">Current rate</div><div className="text-lg font-black text-teal-900">{group.activePrice ? `$ ${unitMoney(rateForMode(group.activePrice))}` : "No active rate"}</div><div className="text-xs text-slate-500">{group.activePrice ? `Effective ${formatDate(priceEffectiveDate(group.activePrice))}` : "Add a rate above"}</div></div></div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 px-4 py-3"><div><h3 className="font-black text-slate-900">{group.fromLocation} → {group.toLocation}</h3><p className="mt-0.5 text-xs font-semibold text-slate-500">{truckTypeLabel(group.truckType)} · {group.versions.length} dated price{group.versions.length === 1 ? "" : "s"}</p></div><div className="text-right"><div className="text-[10px] font-black uppercase tracking-wide text-slate-500">Current price</div><div className="text-lg font-black text-teal-900">{group.activePrice ? `$ ${unitMoney(priceForMode(group.activePrice))}` : "No active price"}</div><div className="text-xs text-slate-500">{group.activePrice ? `Effective ${formatDate(priceEffectiveDate(group.activePrice))}` : "Add a price above"}</div></div></div>
                   <div className="divide-y divide-slate-100">{group.versions.map((price) => <div key={price.id} className={`grid gap-3 p-3 md:grid-cols-[130px_1fr_auto] md:items-center ${price.id === group.activePrice?.id ? "bg-teal-50/50" : "bg-white"}`}>
                     <div className="font-bold text-slate-800">{formatDate(priceEffectiveDate(price))}{price.id === group.activePrice?.id && <span className="ml-2 rounded-full bg-teal-100 px-2 py-0.5 text-[10px] font-black text-teal-800">Current</span>}{price.active === false && <span className="ml-2 rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-black text-slate-500">Inactive</span>}</div>
-                    <div className="text-sm text-slate-600">{Number(price.distanceKm || 0).toFixed(1)} KM · {pricingMode === "driver" ? "Driver" : "Company"} $ {unitMoney(rateForMode(price))}</div>
+                    <div className="text-sm text-slate-600">{Number(price.distanceKm || 0).toFixed(1)} KM · {pricingMode === "driver" ? "Driver" : "Company"} $ {unitMoney(priceForMode(price))}</div>
                     <div className="flex gap-2"><Button type="button" variant="secondary" onClick={() => { if (pricingMode === "driver") setDriverPriceForm({ id: price.id, fromLocation: price.fromLocation, toLocation: price.toLocation, truckType: price.truckType, distanceKm: price.distanceKm, truckSalaryUnitPrice: price.truckSalaryUnitPrice, effectiveDate: priceEffectiveDate(price) }); else setPriceForm({ ...price, effectiveDate: priceEffectiveDate(price) }); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Edit</Button><Button type="button" variant="danger" onClick={() => deletePrice(price)}>Delete</Button></div>
                   </div>)}</div>
                 </section>)}
-                {!priceGroupsForMode.length && <p className="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500">No matching routes yet. Add a rate above to start the history.</p>}
+                {!priceGroupsForMode.length && <p className="rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500">No matching routes yet. Add a price above to start the history.</p>}
               </div>
             </Panel>
           )}
 
           {activeSection === "pricing" && pricingView === "bulk" && (
             <Panel>
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-bold">Bulk price update</h2><p className="mt-1 text-sm text-slate-500">Review each route and affected delivery rows before applying.</p></div><Button type="button" variant="secondary" onClick={() => setPricingView("workspace")}>Back to price workspace</Button></div>
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-bold">Bulk Update</h2><p className="mt-1 text-sm text-slate-500">Review each route and affected delivery rows before applying.</p></div><Button type="button" variant="secondary" onClick={() => setPricingView("home")}>← Back to price tasks</Button></div>
               <div className="mb-4 flex flex-col gap-2 lg:flex-row lg:items-start lg:justify-between">
                 <div>
                   <h2 className="text-lg font-bold">Bulk Price Update</h2>
@@ -566,7 +584,7 @@ export function SetupPage({ pricingOnly = false }) {
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setPricingReview(null); }}>
               <section role="dialog" aria-modal="true" aria-labelledby="pricing-review-title" className="max-h-[90vh] w-full max-w-2xl overflow-auto rounded-3xl bg-white p-5 shadow-2xl sm:p-7">
                 <div className="flex items-start justify-between gap-4">
-                  <div><p className="text-xs font-black uppercase tracking-[0.15em] text-teal-700">Final review</p><h2 id="pricing-review-title" className="mt-1 text-2xl font-black text-slate-950">Confirm price change</h2><p className="mt-1 text-sm text-slate-600">Check the rate and delivery impact before saving.</p></div>
+                  <div><p className="text-xs font-black uppercase tracking-[0.15em] text-teal-700">Final review</p><h2 id="pricing-review-title" className="mt-1 text-2xl font-black text-slate-950">Confirm price change</h2><p className="mt-1 text-sm text-slate-600">Check the price and delivery impact before saving.</p></div>
                   <button type="button" aria-label="Close review" onClick={() => setPricingReview(null)} className="rounded-lg px-3 py-1 text-2xl leading-none text-slate-500 hover:bg-slate-100">×</button>
                 </div>
                 <dl className="mt-5 grid gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2">
@@ -575,8 +593,8 @@ export function SetupPage({ pricingOnly = false }) {
                   {pricingReview.kind === "single" ? <>
                     <div><dt className="text-xs font-bold uppercase text-slate-500">Route</dt><dd className="mt-1 font-black text-slate-900">{reviewFirst.fromLocation} → {reviewFirst.toLocation}</dd></div>
                     <div><dt className="text-xs font-bold uppercase text-slate-500">Truck type</dt><dd className="mt-1 font-black text-slate-900">{truckTypeLabel(reviewFirst.truckType)}</dd></div>
-                    <div><dt className="text-xs font-bold uppercase text-slate-500">Current {pricingReview.mode} rate</dt><dd className="mt-1 font-black text-slate-700">{reviewPrevious ? `$ ${unitMoney(rateForMode(reviewPrevious))}` : "No current rate"}</dd></div>
-                    <div><dt className="text-xs font-bold uppercase text-slate-500">New {pricingReview.mode} rate</dt><dd className="mt-1 font-black text-teal-800">$ {unitMoney(rateForMode(reviewFirst))}</dd></div>
+                    <div><dt className="text-xs font-bold uppercase text-slate-500">Current {pricingReview.mode} price</dt><dd className="mt-1 font-black text-slate-700">{reviewPrevious ? `$ ${unitMoney(priceForMode(reviewPrevious))}` : "No current price"}</dd></div>
+                    <div><dt className="text-xs font-bold uppercase text-slate-500">New {pricingReview.mode} price</dt><dd className="mt-1 font-black text-teal-800">$ {unitMoney(priceForMode(reviewFirst))}</dd></div>
                   </> : <>
                     <div><dt className="text-xs font-bold uppercase text-slate-500">Routes</dt><dd className="mt-1 font-black text-slate-900">{pricingReview.candidates.length} · {truckTypeLabel(reviewFirst?.truckType)}</dd></div>
                     <div><dt className="text-xs font-bold uppercase text-slate-500">Update type</dt><dd className="mt-1 font-black text-slate-900">Bulk update</dd></div>
@@ -586,9 +604,9 @@ export function SetupPage({ pricingOnly = false }) {
                 <div className={`mt-4 rounded-2xl border p-4 ${pricingReview.changedDeliveries ? "border-amber-200 bg-amber-50" : "border-teal-200 bg-teal-50"}`}>
                   <div className="text-xs font-black uppercase tracking-wide text-slate-600">Existing delivery rows that will change</div>
                   <div className="mt-1 text-3xl font-black text-slate-950">{pricingReview.changedDeliveries}</div>
-                  <p className="mt-1 text-sm text-slate-700">{pricingReview.changedDeliveries ? "Saving recalculates matching delivery records using the effective rates, including their saved totals." : "No saved delivery rows will change for this update."}</p>
+                  <p className="mt-1 text-sm text-slate-700">{pricingReview.changedDeliveries ? `After you confirm, the system recalculates these matching deliveries using prices effective from ${reviewEffectiveDate}, including their saved totals.` : "No saved delivery rows will change for this update. Deleting a price also leaves saved delivery amounts unchanged."}</p>
                 </div>
-                <div className="mt-5 flex flex-wrap justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setPricingReview(null)}>Go back</Button><Button type="button" onClick={confirmPricingReview}>Confirm &amp; {pricingReview.kind === "bulk" ? "apply update" : "save rate"}</Button></div>
+                <div className="mt-5 flex flex-wrap justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setPricingReview(null)}>Go back</Button><Button type="button" onClick={confirmPricingReview}>Confirm &amp; {pricingReview.kind === "bulk" ? "apply update" : "save price"}</Button></div>
               </section>
             </div>
           )}

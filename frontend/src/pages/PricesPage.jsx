@@ -12,7 +12,7 @@ export function PricesPage() {
   const periodDeliveryCount = pricePeriods.reduce((sum, period) => sum + period.deliveryCount, 0);
   return (
         <main className="app-content mx-auto grid max-w-[1500px] gap-4 p-4 pb-20 lg:pb-4">
-          <PageHead title={pricesTab === "compare" ? "Price Comparison" : "Manage Prices"} meta={pricesTab === "compare" ? "Compare company price vs driver price side by side for all locations." : "Add and update route rates, review history, and apply bulk changes."} />
+          <PageHead title={pricesTab === "compare" ? "Price Comparison" : "Manage Prices"} meta={pricesTab === "compare" ? "Compare company price vs driver price side by side for all locations." : "Add and update route prices, review price history, and apply bulk changes."} />
 
           <div className="flex w-fit gap-1 rounded-2xl border border-slate-200 bg-slate-100 p-1" role="tablist" aria-label="Prices">
             {[["compare", "Price Comparison"], ["manage", "Manage Prices"]].map(([value, label]) => <button key={value} type="button" role="tab" aria-selected={pricesTab === value} onClick={() => setPricesTab(value)} className={`min-h-10 rounded-xl px-4 text-sm font-black transition ${pricesTab === value ? "bg-teal-700 text-white shadow-sm" : "text-slate-600 hover:bg-white hover:text-slate-900"}`}>{label}</button>)}
