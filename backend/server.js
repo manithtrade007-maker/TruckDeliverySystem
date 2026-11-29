@@ -1428,8 +1428,7 @@ async function api(req, res, url, role = "admin") {
   }
 
   const destructivePostPaths = new Set([
-    "/api/prices/delete-nonstandard-format",
-    "/api/prices/delete-by-date"
+    "/api/prices/delete-nonstandard-format"
   ]);
   const staffDeletePath = url.pathname.startsWith("/api/statements/") || url.pathname.startsWith("/api/deliveries/");
   const needsSafetyRecovery = ((role === "admin" || role === "owner") || staffDeletePath) &&
@@ -2334,28 +2333,6 @@ async function api(req, res, url, role = "admin") {
       data.prices = data.prices.filter((p) => /^\s*(KH\.|D\.)/i.test(p.toLocation));
       const deleted = before - data.prices.length;
       if (deleted > 0) addActivity(data, `Deleted ${deleted} price entries with non-standard location format (not starting with KH. or D.).`, "setup");
-      return { deleted };
-    });
-    return sendJson(res, 200, result);
-  }
-
-  if (req.method === "POST" && url.pathname === "/api/prices/delete-by-date") {
-    const body = await readBody(req);
-    const result = await updateData(async (data) => {
-      const truckType = normalizeText(body.truckType);
-      const effectiveDate = normalizeText(body.effectiveDate);
-      if (!truckType) throw new Error("Truck type is required.");
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(effectiveDate)) throw new Error("Effective date is required.");
-      await createBackup(data, "before-delete-by-date");
-      let deleted = 0;
-      for (const p of data.prices) {
-        if (p.truckType === truckType && effectiveDateOf(p) === effectiveDate && p.active !== false) {
-          p.active = false;
-          p.updatedAt = new Date().toISOString();
-          deleted++;
-        }
-      }
-      if (deleted > 0) addActivity(data, `Deactivated ${deleted} ${truckType} price entries for effective date ${effectiveDate} (locations preserved).`, "setup");
       return { deleted };
     });
     return sendJson(res, 200, result);

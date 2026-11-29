@@ -1238,23 +1238,6 @@ function App() {
     }
   }
 
-  async function deletePricesByDate() {
-    const truckLabel = bulkPriceForm.truckType === "With Crane" ? "Crane" : "No Crane";
-    const dateLabel = formatDate(bulkPriceForm.effectiveDate);
-    const ok = window.confirm(`Delete ALL ${truckLabel} price entries effective ${dateLabel}? This cannot be undone (a backup is created automatically).`);
-    if (!ok) return;
-    try {
-      const result = await api("/api/prices/delete-by-date", {
-        method: "POST",
-        body: JSON.stringify({ truckType: bulkPriceForm.truckType, effectiveDate: bulkPriceForm.effectiveDate })
-      });
-      await loadData();
-      flash(`Deleted ${result.deleted} ${truckLabel} price entries for ${dateLabel}.`);
-    } catch (err) {
-      flash(err.message, "error");
-    }
-  }
-
   async function deletePrice(price) {
     const ok = window.confirm(`Delete price for ${price.toLocation} (${truckTypeLabel(price.truckType)})? If it has delivery history, it will be deactivated instead of permanently deleted.`);
     if (!ok) return;
@@ -1585,7 +1568,7 @@ function App() {
     activeCompanyPriceCounts, activeCompanyPriceRows, activeDeliveryTruckType, activeField, activeTruckCount, activityPage, applyBulkPriceUpdate, assignModal, assignMonth, assignPayment, availableYears, backToStatementList,
     backupFiles, bulkExistingDates, bulkLocationChoices, bulkLocationFilter, bulkPriceForm, bulkPriceRows, canEditRows, canFinishStatement, canSaveDelivery, checkTelegramStatus, cleanupEmptyDraftStatements, cleanupZeroDriverPrices,
     clearHighlights, clearLocationPriceList, companyPriceGroups, confirmDeleteStatement, createEntryStatement, createManualBackup, createStaffUser, dashOutstanding, data, deductionEdits, deleteDelivery, deleteModal,
-    deleteNonstandardFormatPrices, deletePrice, deletePricesByDate, deleteStaffUser, deleteStatement, deleteTruck, deliveryForm, deliveryFormDirty, deliveryFormReady, deliveryFormRef, diagnoseDriverPrices, diagnoseEmptyPrices,
+    deleteNonstandardFormatPrices, deletePrice, deleteStaffUser, deleteStatement, deleteTruck, deliveryForm, deliveryFormDirty, deliveryFormReady, deliveryFormRef, diagnoseDriverPrices, diagnoseEmptyPrices,
     downloadBackup, driverPaymentSections, driverPriceForm, driverPriceGroups, duplicateInvoice, duplicateInvoiceRow, duplicateInvoiceStatement, earningsHistory, editDelivery, editPasswordId, editPasswordValue, editingSavedRow,
     emptyPriceResult, entryActionTruckType, entryTruckType, expandStatementEdit, exportSalary, exportStatement, exportStatementFile, filteredCompanyPrices, filteredDriverPrices, filteredStatements, filters, finishStatement,
     fixLocationNames, flash, fromLocations, getDeduction, getNextStatementNumber, goToEmptyPrice, invoiceInputRef, isAdmin, isOwner, isDraft, isEditingDelivery, isEditingTruck, loadBackups,
