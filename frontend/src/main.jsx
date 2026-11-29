@@ -23,6 +23,7 @@ function App() {
   const isAdmin = userRole === "admin" || userRole === "owner";
   const isOwner = userRole === "owner";
   const [page, setPage] = useState("dashboard");
+  const [pricingMenuOpen, setPricingMenuOpen] = useState(false);
   const desktopNavRef = useRef(null);
   const desktopNavItemRefs = useRef({});
   const [navIndicator, setNavIndicator] = useState(null);
@@ -1531,17 +1532,27 @@ function App() {
     ["dashboard", "Dashboard"],
     ["data-entry", "Data Entry"],
     ["reports", "Reports"],
-    ...(isAdmin ? [["payments", "Payments"], ["prices", "Prices"], ["reconciliation", "Compare Pay"], ["setup", "Setup"]] : []),
+    ...(isAdmin ? [["payments", "Payments"], ["setup", "Setup"]] : []),
   ];
+  const pricingNavItems = isAdmin ? [["prices", "Prices", "compare"], ["prices", "Manage Prices", "manage"], ["reconciliation", "Compare Pay", "compare"]] : [];
+  const pricingMenuActive = page === "prices" || page === "reconciliation";
+
+  function openPricingDestination(destination, tab) {
+    setPage(destination);
+    if (destination === "prices") setPricesTab(tab);
+    setPricingMenuOpen(false);
+  }
 
   useLayoutEffect(() => {
     const nav = desktopNavRef.current;
-    const activeItem = desktopNavItemRefs.current[page];
+    const activeItem = desktopNavItemRefs.current[page] || (pricingMenuActive ? desktopNavItemRefs.current["pricing-pay"] : null);
     if (!nav || !activeItem) return undefined;
 
     const positionIndicator = () => {
       if (activeItem.offsetWidth === 0) return;
-      setNavIndicator({ left: activeItem.offsetLeft, width: activeItem.offsetWidth });
+      const navRect = nav.getBoundingClientRect();
+      const activeRect = activeItem.getBoundingClientRect();
+      setNavIndicator({ left: activeRect.left - navRect.left - nav.clientLeft, width: activeRect.width });
     };
 
     positionIndicator();
@@ -1554,7 +1565,7 @@ function App() {
       observer.disconnect();
       window.removeEventListener("resize", positionIndicator);
     };
-  }, [page, isAdmin]);
+  }, [page, isAdmin, pricingMenuActive]);
 
   async function logout() {
     try { await api("/api/auth/logout", { method: "POST" }); } catch {}
@@ -1597,7 +1608,7 @@ function App() {
               <p className="text-xs font-black uppercase tracking-wide text-slate-500">{data.settings.companyName || "N&M LOGISTIC"}</p>
             </div>
           </div>
-          <nav ref={desktopNavRef} aria-label="Primary navigation" className="desktop-navigation relative hidden w-full gap-1 overflow-auto rounded-2xl border border-slate-200 bg-slate-100 p-1 lg:flex lg:w-auto">
+          <nav ref={desktopNavRef} aria-label="Primary navigation" className="desktop-navigation relative hidden w-full gap-1 overflow-visible rounded-2xl border border-slate-200 bg-slate-100 p-1 lg:flex lg:w-auto">
             {navIndicator && (
               <span
                 aria-hidden="true"
@@ -1621,6 +1632,21 @@ function App() {
                 {label}
               </button>
             ))}
+            {isAdmin && <div className="relative z-20">
+              <button
+                ref={(element) => { desktopNavItemRefs.current["pricing-pay"] = element; }}
+                type="button"
+                onClick={() => setPricingMenuOpen((open) => !open)}
+                aria-haspopup="menu"
+                aria-expanded={pricingMenuOpen}
+                aria-current={pricingMenuActive ? "page" : undefined}
+                className={`relative whitespace-nowrap rounded-xl px-4 py-2 text-[15px] font-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 ${pricingMenuActive ? "text-white" : "text-slate-700 hover:-translate-y-px hover:bg-white/80 hover:text-slate-950"}`}
+              >Pricing &amp; Pay <span aria-hidden="true" className={`ml-1 inline-block text-xs transition-transform ${pricingMenuOpen ? "rotate-180" : ""}`}>▾</span></button>
+              {pricingMenuOpen && <div role="menu" aria-label="Pricing and pay" className="absolute right-0 top-full mt-2 min-w-64 overflow-hidden rounded-xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/15">
+                <div className="border-b border-slate-100 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-400">Pricing &amp; Pay</div>
+                {pricingNavItems.map(([destination, label, tab]) => <button key={label} type="button" role="menuitem" onClick={() => openPricingDestination(destination, tab)} className="block min-h-12 w-full rounded-lg px-4 py-3 text-left text-base font-bold text-slate-700 hover:bg-teal-50 hover:text-teal-800">{label}</button>)}
+              </div>}
+            </div>}
           </nav>
           <div className="flex items-center gap-2">
             <span className="hidden rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-black uppercase tracking-wide text-slate-500 lg:inline">
@@ -1835,6 +1861,16 @@ function App() {
               </button>
             );
           })}
+          {isAdmin && <div className="relative min-w-0 flex-1">
+            {pricingMenuOpen && <div role="menu" aria-label="Pricing and pay" className="absolute bottom-full left-1/2 mb-2 w-64 -translate-x-1/2 overflow-hidden rounded-xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/15">
+              <div className="border-b border-slate-100 px-4 py-3 text-xs font-black uppercase tracking-wider text-slate-400">Pricing &amp; Pay</div>
+              {pricingNavItems.map(([destination, label, tab]) => <button key={label} type="button" role="menuitem" onClick={() => openPricingDestination(destination, tab)} className="block min-h-12 w-full rounded-lg px-4 py-3 text-left text-base font-bold text-slate-700 hover:bg-teal-50 hover:text-teal-800">{label}</button>)}
+            </div>}
+            <button type="button" onClick={() => setPricingMenuOpen((open) => !open)} aria-haspopup="menu" aria-expanded={pricingMenuOpen} aria-current={pricingMenuActive ? "page" : undefined} className={`flex min-h-14 w-full flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 font-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-500 ${pricingMenuActive ? "border-teal-200 bg-teal-50 text-teal-800" : pricingMenuOpen ? "border-teal-300 bg-white text-teal-800" : "border-transparent text-teal-800 active:text-slate-700"}`}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3h18v18H3z"/><path d="M7 8h10M7 12h6M7 16h10"/></svg>
+              <span className="max-w-full truncate text-[10px] font-black leading-none">Pricing &amp; Pay</span>
+            </button>
+          </div>}
         </div>
       </nav>
     </div>

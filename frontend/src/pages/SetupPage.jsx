@@ -447,7 +447,7 @@ export function SetupPage({ pricingOnly = false }) {
                   <div className="mt-1 text-3xl font-black text-slate-950">{pricingReview.changedDeliveries}</div>
                   <p className="mt-1 text-sm text-slate-700">{pricingReview.changedDeliveries ? `After you confirm, the system recalculates these matching deliveries using prices effective from ${reviewEffectiveDate}, including their saved totals.` : "No saved delivery rows will change for this update. Deleting a price also leaves saved delivery amounts unchanged."}</p>
                 </div>
-                <div className="mt-5 flex flex-wrap justify-end gap-2"><Button type="button" variant="secondary" onClick={() => setPricingReview(null)}>Go back</Button><Button type="button" onClick={confirmPricingReview}>Confirm &amp; {pricingReview.kind === "bulk" ? "apply update" : "save price"}</Button></div>
+                <div className="sticky bottom-0 mt-5 flex flex-wrap justify-end gap-2 border-t border-slate-100 bg-white pt-4"><Button type="button" variant="secondary" onClick={() => setPricingReview(null)}>Cancel</Button><Button type="button" onClick={confirmPricingReview}>{pricingReview.kind === "bulk" ? "Confirm and save update" : "Confirm and save price"}</Button></div>
               </section>
             </div>
           )}
