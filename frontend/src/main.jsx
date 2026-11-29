@@ -5,6 +5,7 @@ import { Button, Input, Select, Field, Panel, KpiCard, MetricCard, PageHead } fr
 import { localDate, today, currentMonth, money, roundMoney, unitMoney, parseMoney, fromLocationMatchKey, locationMatchKey, locationBaseKey, priceEffectiveDate, routeKey, CRANE_LOCATION_ORDER, NO_CRANE_LOCATION_ORDER, makeLocationSort, craneLocationSort, noCraneLocationSort, deliverySort, truckTypeLabel, compareTrucksCraneFirst, formatDate, formatDateTime, monthName, groupPriceHistory } from "./lib/format.js";
 import { getToken, getRole, setToken, setRole, api, downloadFile, uploadRecovery } from "./lib/api.js";
 import { fixedGarageFee } from "../../backend/lib/garage-fees.js";
+import { findEffectivePrice } from "../../backend/lib/calc.js";
 import { getWarehouseProvinceId } from "../../shared/provinces.js";
 import { LoginPage } from "./components/LoginPage.jsx";
 import { AppCtx } from "./AppContext.js";
@@ -1133,11 +1134,17 @@ function App() {
     event.preventDefault();
     try {
       const existingPrice = data.prices.find((price) => price.id === priceForm.id);
+      const effectivePrice = findEffectivePrice(data, {
+        fromLocation: priceForm.fromLocation || data.settings.defaultFromLocation,
+        toLocation: priceForm.toLocation,
+        truckType: priceForm.truckType,
+        deliveryDate: priceForm.effectiveDate || today()
+      });
       await api("/api/prices", {
         method: "POST",
         body: JSON.stringify({
           ...priceForm,
-          truckSalaryUnitPrice: priceForm.truckSalaryUnitPrice || existingPrice?.truckSalaryUnitPrice || 0
+          truckSalaryUnitPrice: priceForm.truckSalaryUnitPrice || existingPrice?.truckSalaryUnitPrice || effectivePrice?.truckSalaryUnitPrice || 0
         })
       });
       setPriceForm({
@@ -1163,6 +1170,12 @@ function App() {
     event.preventDefault();
     try {
       const existingPrice = data.prices.find((price) => price.id === driverPriceForm.id);
+      const effectivePrice = findEffectivePrice(data, {
+        fromLocation: driverPriceForm.fromLocation || data.settings.defaultFromLocation,
+        toLocation: driverPriceForm.toLocation,
+        truckType: driverPriceForm.truckType,
+        deliveryDate: driverPriceForm.effectiveDate || today()
+      });
       await api("/api/prices", {
         method: "POST",
         body: JSON.stringify({
@@ -1172,7 +1185,7 @@ function App() {
           truckType: driverPriceForm.truckType,
           distanceKm: driverPriceForm.distanceKm,
           effectiveDate: driverPriceForm.effectiveDate,
-          companyUnitPrice: existingPrice?.companyUnitPrice || 0,
+          companyUnitPrice: existingPrice?.companyUnitPrice ?? effectivePrice?.companyUnitPrice ?? 0,
           truckSalaryUnitPrice: driverPriceForm.truckSalaryUnitPrice
         })
       });

@@ -80,18 +80,23 @@ export function SetupPage({ pricingOnly = false }) {
   function buildSinglePriceReview() {
     const form = priceFormForMode;
     const existingById = data.prices.find((price) => price.id === form.id);
+    const currentPrice = findEffectivePrice(data, {
+      fromLocation: form.fromLocation || data.settings.defaultFromLocation || "",
+      toLocation: form.toLocation,
+      truckType: form.truckType,
+      deliveryDate: form.effectiveDate || today()
+    });
     const candidate = {
       id: form.id || "__price-review__",
       fromLocation: form.fromLocation || data.settings.defaultFromLocation || "",
       toLocation: form.toLocation,
       truckType: form.truckType,
       distanceKm: Number(form.distanceKm || 0),
-      companyUnitPrice: pricingMode === "driver" ? Number(existingById?.companyUnitPrice || 0) : Number(form.companyUnitPrice || 0),
-      truckSalaryUnitPrice: pricingMode === "driver" ? Number(form.truckSalaryUnitPrice || 0) : Number(existingById?.truckSalaryUnitPrice || 0),
+      companyUnitPrice: pricingMode === "driver" ? Number(existingById?.companyUnitPrice ?? currentPrice?.companyUnitPrice ?? 0) : Number(form.companyUnitPrice || 0),
+      truckSalaryUnitPrice: pricingMode === "driver" ? Number(form.truckSalaryUnitPrice || 0) : Number(existingById?.truckSalaryUnitPrice ?? currentPrice?.truckSalaryUnitPrice ?? 0),
       effectiveDate: form.effectiveDate || today(),
       active: true
     };
-    const currentPrice = findEffectivePrice(data, { fromLocation: candidate.fromLocation, toLocation: candidate.toLocation, truckType: candidate.truckType, deliveryDate: candidate.effectiveDate });
     const previewPrices = [...data.prices];
     const replaceIndex = previewPrices.findIndex((price) => price.id === candidate.id || samePriceRouteAndDate(price, candidate));
     if (replaceIndex >= 0) previewPrices[replaceIndex] = candidate;
