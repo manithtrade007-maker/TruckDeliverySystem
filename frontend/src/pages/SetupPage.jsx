@@ -56,7 +56,7 @@ export function SetupPage({ pricingOnly = false }) {
   }
   const setupGroups = [
     { key: "fleet", label: "Truck Management", description: "Manage trucks and driver details", sections: [["trucks", "Trucks", "Add trucks and update driver details."]] },
-    { key: "admin", label: "Administration", description: "People and data safety", sections: [["users", "Users & roles", "Manage access and passwords."], ...(isOwner ? [["backup", "Backup & recovery", "Create, download, or restore a backup."]] : [])] },
+    { key: "admin", label: "Administration", description: "People and data safety", sections: [["users", "Users & roles", "Manage access and passwords."], ...(isOwner ? [["settings", "System settings", "Company defaults and delete protection."], ["backup", "Backup & recovery", "Create, download, or restore a backup."]] : [])] },
   ];
   const currentSetupGroup = setupGroups.find((group) => group.sections.some(([key]) => key === setupSection)) || setupGroups[0];
   const activeSection = pricingOnly ? "pricing" : setupSection;
@@ -215,16 +215,17 @@ export function SetupPage({ pricingOnly = false }) {
 
           {activeSection === "backup" && isOwner && (
             <Panel className="overflow-hidden !p-0">
-              <div className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-teal-950 px-5 py-6 text-white sm:px-7 sm:py-8">
-                <div className="pointer-events-none absolute -right-14 -top-24 h-64 w-64 rounded-full border border-white/10" />
-                <div className="pointer-events-none absolute -right-2 -top-12 h-40 w-40 rounded-full border border-teal-300/15" />
-                <div className="relative flex flex-wrap items-start justify-between gap-5">
-                  <div className="max-w-2xl">
-                    <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/10 text-teal-200 shadow-lg shadow-black/10">
-                      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.7 3.2 7.8 7.5 9.5 4.3-1.7 7.5-4.8 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+              <div className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-teal-950 px-5 py-4 text-white sm:px-6 sm:py-5">
+                <div className="pointer-events-none absolute -right-10 -top-16 h-36 w-36 rounded-full border border-white/10" />
+                <div className="pointer-events-none absolute -right-2 -top-10 h-24 w-24 rounded-full border border-teal-300/15" />
+                <div className="relative flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/10 text-teal-200">
+                      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.7 3.2 7.8 7.5 9.5 4.3-1.7 7.5-4.8 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
                     </div>
-                    <h2 className="text-2xl font-black tracking-tight sm:text-3xl">Backup &amp; Recovery</h2>
-                    <p className="mt-2 max-w-xl text-sm font-medium leading-6 text-slate-300">Keep a verified copy of your system data and statement files, ready to download or restore when needed.</p>
+                    <div className="min-w-0">
+                      <h2 className="text-xl font-black tracking-tight sm:text-2xl">Backup &amp; Recovery</h2>
+                    </div>
                   </div>
                   <span className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-black uppercase tracking-wider ${
                     recoveryStatus?.protection === "protected"
@@ -237,8 +238,8 @@ export function SetupPage({ pricingOnly = false }) {
                     {recoveryStatus?.protection === "protected" ? "Protected" : recoveryStatus?.protection === "local_only" ? "Local copy only" : "Not protected yet"}
                   </span>
                 </div>
-                <div className="relative mt-6 flex items-start gap-2.5 border-t border-white/10 pt-4 text-xs font-semibold leading-5 text-slate-300">
-                  <svg className="mt-0.5 shrink-0 text-teal-300" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                <div className="relative mt-3 flex items-center gap-2 border-t border-white/10 pt-3 text-[11px] font-semibold leading-4 text-slate-300 sm:text-xs">
+                  <svg className="shrink-0 text-teal-300" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
                   Automatic backups run one hour after the latest data change. When Telegram is configured, verified recovery ZIPs are sent there automatically.
                 </div>
               </div>
@@ -779,85 +780,129 @@ export function SetupPage({ pricingOnly = false }) {
           )}
 
           {activeSection === "users" && (
-            <>
-              <Panel>
-                <div className="mb-5 flex flex-wrap items-start justify-between gap-3"><div><h2 className="text-xl font-black">Users &amp; roles</h2><p className="mt-1 text-sm text-slate-500">Give each person the access they need. Owner controls critical recovery actions.</p></div><span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-black">{staffUsers.length} accounts</span></div>
-                <div className="mb-5 grid gap-3 md:grid-cols-3">{[["Owner", "Full access, role oversight, and backup recovery", "border-violet-200 bg-violet-50 text-violet-950"], ["Admin", "Daily setup, prices, payments, and staff access", "border-teal-200 bg-teal-50 text-teal-950"], ["Staff", "Data entry and everyday delivery work", "border-slate-200 bg-slate-50 text-slate-900"]].map(([title, desc, style]) => <div key={title} className={`rounded-xl border p-3 ${style}`}><div className="text-sm font-black">{title}</div><p className="mt-1 text-xs leading-relaxed opacity-80">{desc}</p></div>)}</div>
-                <form onSubmit={createStaffUser} className="mb-6 grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
-                  <p className="text-xs font-black uppercase tracking-wide text-slate-500">Add New User</p>
-                  <div className="grid gap-3 sm:grid-cols-3">
-                    <Field label="Username"><Input value={newUserForm.username} onChange={(e) => setNewUserForm({ ...newUserForm, username: e.target.value })} required placeholder="e.g. sokheng" /></Field>
-                    <Field label="Password"><Input type="password" value={newUserForm.password} onChange={(e) => setNewUserForm({ ...newUserForm, password: e.target.value })} required placeholder="Min 6 characters" /></Field>
-                    <Field label="Role">
-                      <select value={newUserForm.role} onChange={(e) => setNewUserForm({ ...newUserForm, role: e.target.value })} className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 pr-10 text-sm font-bold outline-none focus:border-teal-500 focus:ring-2 focus:ring-teal-100">
-                        <option value="staff">Staff</option>
-                        <option value="admin" disabled={!isOwner}>Admin{!isOwner ? " (owner only)" : ""}</option>
-                        <option value="owner" disabled={!isOwner}>Owner{!isOwner ? " (owner only)" : ""}</option>
-                      </select>
-                    </Field>
+            <div className="grid gap-4">
+              <Panel className="overflow-hidden !p-0">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-white px-5 py-5 sm:px-6">
+                  <div>
+                    <div className="text-[10px] font-black uppercase tracking-[0.16em] text-teal-700">Access management</div>
+                    <h2 className="mt-1 text-xl font-black tracking-tight text-slate-950">User accounts</h2>
+                    <p className="mt-1 text-sm font-medium text-slate-500">Create accounts and manage who can access each part of the system.</p>
                   </div>
-                  <div><Button type="submit">Create User</Button></div>
-                </form>
+                  <div className="rounded-2xl border border-slate-200 bg-white px-4 py-2 text-center shadow-sm">
+                    <div className="text-xl font-black leading-6 text-slate-900">{staffUsers.length}</div>
+                    <div className="mt-0.5 text-[10px] font-black uppercase tracking-wider text-slate-500">Accounts</div>
+                  </div>
+                </div>
+
+                <div className="grid gap-3 p-4 sm:grid-cols-3 sm:p-5">
+                  {[
+                    { title: "Owner", detail: "Full access and recovery", color: "violet", icon: <><path d="M12 3 4.5 6v5.5c0 4.7 3.2 7.8 7.5 9.5 4.3-1.7 7.5-4.8 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></> },
+                    { title: "Admin", detail: "Setup, prices, and staff", color: "teal", icon: <><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="9"/></> },
+                    { title: "Staff", detail: "Daily delivery work", color: "sky", icon: <><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></> }
+                  ].map((role) => (
+                    <div key={role.title} className={`flex items-center gap-3 rounded-2xl border p-3.5 ${role.color === "violet" ? "border-violet-200 bg-violet-50/70" : role.color === "teal" ? "border-teal-200 bg-teal-50/70" : "border-sky-200 bg-sky-50/70"}`}>
+                      <span className={`flex h-10 w-10 items-center justify-center rounded-xl ${role.color === "violet" ? "bg-violet-100 text-violet-700" : role.color === "teal" ? "bg-teal-100 text-teal-700" : "bg-sky-100 text-sky-700"}`}><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{role.icon}</svg></span>
+                      <span><span className="block text-sm font-black text-slate-900">{role.title}</span><span className="mt-0.5 block text-xs font-semibold text-slate-500">{role.detail}</span></span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="px-4 pb-5 sm:px-5">
+                  <form onSubmit={createStaffUser} className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4 sm:p-5">
+                    <div className="mb-4 flex items-center gap-3">
+                      <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span>
+                      <div><h3 className="text-sm font-black text-slate-900">Add a user</h3><p className="mt-0.5 text-xs font-medium text-slate-500">Choose a username, password, and access level.</p></div>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-[1fr_1fr_0.8fr_auto] xl:items-end">
+                      <Field label="Username"><Input value={newUserForm.username} onChange={(e) => setNewUserForm({ ...newUserForm, username: e.target.value })} required placeholder="e.g. sokheng" autoComplete="off" /></Field>
+                      <Field label="Password"><Input type="password" value={newUserForm.password} onChange={(e) => setNewUserForm({ ...newUserForm, password: e.target.value })} required placeholder="At least 6 characters" autoComplete="new-password" /></Field>
+                      <Field label="Role">
+                        <select value={newUserForm.role} onChange={(e) => setNewUserForm({ ...newUserForm, role: e.target.value })} className="app-select min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 pr-10 text-sm font-semibold text-slate-900 shadow-sm outline-none focus:border-teal-700 focus:ring-4 focus:ring-teal-100">
+                          <option value="staff">Staff</option>
+                          <option value="admin" disabled={!isOwner}>Admin{!isOwner ? " (owner only)" : ""}</option>
+                          <option value="owner" disabled={!isOwner}>Owner{!isOwner ? " (owner only)" : ""}</option>
+                        </select>
+                      </Field>
+                      <Button type="submit" className="min-h-11 gap-2 px-5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Create user</Button>
+                    </div>
+                  </form>
+                </div>
+              </Panel>
+
+              <Panel className="overflow-hidden !p-0">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-4 sm:px-6">
+                  <div><h3 className="text-base font-black text-slate-900">Accounts</h3><p className="mt-0.5 text-xs font-medium text-slate-500">Update access or credentials for an existing account.</p></div>
+                  <span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-black text-slate-600">{staffUsers.length} total</span>
+                </div>
                 {staffUsers.length === 0 ? (
-                  <p className="text-sm font-bold text-slate-400 text-center py-4">No staff users yet.</p>
+                  <div className="px-5 py-12 text-center">
+                    <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span>
+                    <p className="mt-3 text-sm font-black text-slate-800">No user accounts yet</p><p className="mt-1 text-xs font-medium text-slate-500">Create an account above to get started.</p>
+                  </div>
                 ) : (
-                  <div className="overflow-auto rounded-xl border border-slate-200">
-                    <table className="w-full border-collapse bg-white text-sm">
-                      <thead className="bg-slate-900 text-white text-xs">
-                        <tr>
-                          <th className="px-4 py-3 text-left">Username</th>
-                          <th className="px-4 py-3 text-left">Role</th>
-                          <th className="px-4 py-3 text-left">Created</th>
-                          <th className="px-4 py-3 text-right">Actions</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {staffUsers.map((u) => (
-                          <tr key={u.id} className="border-b border-slate-100 odd:bg-white even:bg-slate-50">
-                            <td className="px-4 py-3 font-black">{u.username}</td>
-                            <td className="px-4 py-3">
-                              {u.protected ? <span className="rounded-full bg-violet-100 px-2.5 py-1 text-xs font-black uppercase text-violet-800">Owner</span> : isOwner ? <select aria-label={`Role for ${u.username}`} value={u.role} onChange={e => setStaffUserRole(u.id, e.target.value)} className="rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-bold"><option value="staff">Staff</option><option value="admin">Admin</option><option value="owner">Owner</option></select> : <span className={`rounded-full px-2.5 py-1 text-xs font-black uppercase ${u.role === "owner" ? "bg-violet-100 text-violet-800" : u.role === "admin" ? "bg-teal-100 text-teal-700" : "bg-slate-100 text-slate-600"}`}>{u.role}</span>}{u.protected && <span className="ml-2 text-xs font-semibold text-slate-400">Server login</span>}
-                            </td>
-                            <td className="px-4 py-3 text-slate-500 text-xs">{u.createdAt?.slice(0, 10) || "Configured"}</td>
-                            <td className="px-4 py-3 text-right">
-                              {u.protected ? <span className="text-xs text-slate-500">Managed in server credentials</span> : editPasswordId === u.id ? (
-                                <div className="flex items-center gap-2 justify-end">
-                                  <input type="password" value={editPasswordValue} onChange={(e) => setEditPasswordValue(e.target.value)} placeholder="New password" className="h-8 rounded-lg border border-slate-200 px-2 text-sm outline-none focus:border-teal-500 w-36" />
-                                  <Button type="button" onClick={() => saveStaffPassword(u.id)}>Save</Button>
-                                  <Button type="button" variant="secondary" onClick={() => { setEditPasswordId(null); setEditPasswordValue(""); }}>Cancel</Button>
-                                </div>
-                              ) : (
-                                <div className="flex gap-2 justify-end">
-                                  {u.role !== "admin" && u.role !== "owner" || isOwner ? <Button type="button" variant="secondary" onClick={() => { setEditPasswordId(u.id); setEditPasswordValue(""); }}>Change Password</Button> : <span className="self-center text-xs text-slate-400">Owner only</span>}
-                                  {u.role === "owner" ? <span className="self-center text-xs text-slate-400">Change role to delete</span> : u.role !== "admin" || isOwner ? <Button type="button" variant="danger" onClick={() => deleteStaffUser(u.id)}>Delete</Button> : <span className="self-center text-xs text-slate-400">Owner only</span>}
-                                </div>
-                              )}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                  <div className="divide-y divide-slate-100">
+                    {staffUsers.map((user) => (
+                      <div key={user.id} className="grid gap-3 px-5 py-4 transition hover:bg-slate-50/70 sm:px-6 lg:grid-cols-[minmax(170px,1fr)_minmax(140px,0.7fr)_minmax(130px,0.7fr)_minmax(260px,1.4fr)] lg:items-center">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${user.role === "owner" ? "bg-violet-100 text-violet-700" : user.role === "admin" ? "bg-teal-100 text-teal-700" : "bg-slate-100 text-slate-600"}`}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span>
+                          <div className="min-w-0"><div className="truncate text-sm font-black text-slate-900">{user.username}</div><div className="mt-0.5 text-xs font-medium text-slate-500">{user.protected ? "Managed by server credentials" : `Added ${user.createdAt?.slice(0, 10) || "recently"}`}</div></div>
+                        </div>
+                        <div>
+                          {user.protected ? <span className="inline-flex rounded-full bg-violet-100 px-3 py-1.5 text-[10px] font-black uppercase tracking-wide text-violet-800">Owner</span> : isOwner ? (
+                            <select aria-label={`Role for ${user.username}`} value={user.role} onChange={(event) => setStaffUserRole(user.id, event.target.value)} className="min-h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-black capitalize text-slate-700 outline-none transition focus:border-teal-600 focus:ring-4 focus:ring-teal-100">
+                              <option value="staff">Staff</option><option value="admin">Admin</option><option value="owner">Owner</option>
+                            </select>
+                          ) : <span className={`inline-flex rounded-full px-3 py-1.5 text-[10px] font-black uppercase tracking-wide ${user.role === "owner" ? "bg-violet-100 text-violet-800" : user.role === "admin" ? "bg-teal-100 text-teal-800" : "bg-slate-100 text-slate-600"}`}>{user.role}</span>}
+                        </div>
+                        <div className="text-xs font-semibold text-slate-500">{user.protected ? "Protected login" : "Account"}</div>
+                        <div className="flex flex-wrap items-center gap-2 lg:justify-end">
+                          {user.protected ? <span className="text-xs font-semibold text-slate-400">Change credentials on the server</span> : editPasswordId === user.id ? (
+                            <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto lg:justify-end">
+                              <input type="password" value={editPasswordValue} onChange={(event) => setEditPasswordValue(event.target.value)} placeholder="New password" autoComplete="new-password" className="h-10 min-w-0 flex-1 rounded-xl border border-slate-200 px-3 text-sm outline-none focus:border-teal-500 focus:ring-4 focus:ring-teal-100 lg:w-40 lg:flex-none" />
+                              <Button type="button" className="min-h-10 px-3 text-xs" onClick={() => saveStaffPassword(user.id)}>Save</Button>
+                              <Button type="button" variant="secondary" className="min-h-10 px-3 text-xs" onClick={() => { setEditPasswordId(null); setEditPasswordValue(""); }}>Cancel</Button>
+                            </div>
+                          ) : (
+                            <>
+                              {user.role !== "admin" && user.role !== "owner" || isOwner ? <Button type="button" variant="secondary" className="min-h-9 px-3 py-1.5 text-xs" onClick={() => { setEditPasswordId(user.id); setEditPasswordValue(""); }}>Change password</Button> : <span className="text-xs font-semibold text-slate-400">Owner only</span>}
+                              {user.role === "owner" ? <span className="text-xs font-semibold text-slate-400">Change role to delete</span> : user.role !== "admin" || isOwner ? <Button type="button" variant="danger" className="min-h-9 px-3 py-1.5 text-xs" onClick={() => deleteStaffUser(user.id)}>Delete</Button> : <span className="text-xs font-semibold text-slate-400">Owner only</span>}
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 )}
               </Panel>
+            </div>
+          )}
 
-              {isOwner && (
-                <div className="grid gap-4">
-                  <Panel>
-                    <h2 className="mb-3 text-lg font-bold">Settings</h2>
-                    <form className="grid gap-3" onSubmit={saveSettings}>
-                      <Field label="Company"><Input value={settingsForm.companyName} onChange={(e) => setSettingsForm({ ...settingsForm, companyName: e.target.value })} /></Field>
-                      <Field label="Default From Location"><Input value={settingsForm.defaultFromLocation} onChange={(e) => setSettingsForm({ ...settingsForm, defaultFromLocation: e.target.value })} /></Field>
-                      <Field label="VIP Delete Password" hint="Required to delete any statement. Leave blank to allow deletion without a password.">
-                        <Input type="password" value={settingsForm.deletePassword} onChange={(e) => setSettingsForm({ ...settingsForm, deletePassword: e.target.value })} placeholder="Set a password…" />
-                      </Field>
-                      <div><Button type="submit">Save Settings</Button></div>
-                    </form>
-                  </Panel>
-
+          {activeSection === "settings" && isOwner && (
+            <Panel>
+              <div className="mb-6 flex items-start gap-3 border-b border-slate-100 pb-5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.7 1l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.7-1l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-2l-1.4-1.1 1.4-2.4 1.7.7a8 8 0 0 1 1.7-1l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.7 1l1.7-.7 1.4 2.4-1.4 1.1a7 7 0 0 1 0 2Z"/></svg></span>
+                <div><div className="text-[10px] font-black uppercase tracking-[0.16em] text-teal-700">Owner controls</div><h2 className="mt-1 text-xl font-black text-slate-950">System settings</h2><p className="mt-1 text-sm font-medium text-slate-500">Set company details, delivery defaults, and statement deletion protection.</p></div>
+              </div>
+              <form className="grid gap-5" onSubmit={saveSettings}>
+                <div className="grid gap-4 md:grid-cols-2">
+                  <Field label="Company name"><Input value={settingsForm.companyName} onChange={(e) => setSettingsForm({ ...settingsForm, companyName: e.target.value })} placeholder="Company name shown in the app" /></Field>
+                  <Field label="Default from location"><Input value={settingsForm.defaultFromLocation} onChange={(e) => setSettingsForm({ ...settingsForm, defaultFromLocation: e.target.value })} placeholder="For example, Warehouse-09" /></Field>
                 </div>
-              )}
-            </>
+                <div className="max-w-2xl rounded-2xl border border-amber-200 bg-amber-50/70 p-4 sm:p-5">
+                  <div className="mb-4 flex items-start gap-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg></span>
+                    <div><h3 className="text-sm font-black text-amber-950">Statement deletion protection</h3><p className="mt-1 text-xs font-medium leading-5 text-amber-900/80">Admins must enter this password before permanently deleting a statement and its delivery rows.</p></div>
+                  </div>
+                  <Field label="VIP delete password" hint="Leave blank to turn off the extra password prompt.">
+                    <Input type="password" value={settingsForm.deletePassword} onChange={(e) => setSettingsForm({ ...settingsForm, deletePassword: e.target.value })} placeholder="Set or update password…" autoComplete="new-password" />
+                  </Field>
+                </div>
+                <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
+                  <Button type="submit" className="gap-2 px-5"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>Save settings</Button>
+                  <p className="text-xs font-medium text-slate-500">Changes apply across the system after saving.</p>
+                </div>
+              </form>
+            </Panel>
           )}
 
         </PageWrapper>

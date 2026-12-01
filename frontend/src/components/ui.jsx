@@ -57,11 +57,12 @@ export function MonthPicker({ label = "Report Month", className = "", inputClass
   );
 }
 
-export function Field({ label, children }) {
+export function Field({ label, hint, children }) {
   return (
     <label className="grid min-w-0 gap-1.5 text-xs font-black uppercase tracking-wide text-slate-500">
       <span>{label}</span>
       {children}
+      {hint && <span className="text-[11px] font-medium normal-case leading-4 tracking-normal text-slate-500">{hint}</span>}
     </label>
   );
 }
