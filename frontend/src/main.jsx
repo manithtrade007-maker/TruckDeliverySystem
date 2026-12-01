@@ -70,7 +70,7 @@ function App() {
   const deliveryFormRef = useRef(null);
   const [activeField, setActiveField] = useState("");
   const [filters, setFilters] = useState({ statementNumber: "" });
-  const [setupSection, setSetupSection] = useState("trucks");
+  const [setupSection, setSetupSection] = useState("home");
   const [setupLocationSearch, setSetupLocationSearch] = useState("");
   const [pricingMode, setPricingMode] = useState("company");
   const [pricesTab, setPricesTab] = useState("compare");
@@ -1556,6 +1556,11 @@ function App() {
     setPricingMenuOpen(false);
   }
 
+  function openMainPage(destination) {
+    if (destination === "setup") setSetupSection("home");
+    setPage(destination);
+  }
+
   useLayoutEffect(() => {
     const nav = desktopNavRef.current;
     const activeItem = desktopNavItemRefs.current[page] || (pricingMenuActive ? desktopNavItemRefs.current["pricing-pay"] : null);
@@ -1634,7 +1639,7 @@ function App() {
                 key={key}
                 ref={(element) => { desktopNavItemRefs.current[key] = element; }}
                 type="button"
-                onClick={() => setPage(key)}
+                onClick={() => openMainPage(key)}
                 aria-current={page === key ? "page" : undefined}
                 className={`relative z-10 whitespace-nowrap rounded-xl px-4 py-2 text-[15px] font-black transition-[color,background-color,transform] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none ${
                   page === key
@@ -1855,7 +1860,7 @@ function App() {
               <button
                 key={key}
                 type="button"
-                onClick={() => setPage(key)}
+                onClick={() => openMainPage(key)}
                 aria-current={isActive ? "page" : undefined}
                 className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 font-black transition-[color,background-color,transform] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-500 motion-reduce:transform-none motion-reduce:transition-none ${
                   isActive ? "bg-teal-50 text-teal-700" : "text-slate-400 active:scale-95 active:text-slate-700"

@@ -19,6 +19,8 @@ export function SetupPage({ pricingOnly = false }) {
   const [creatingBackup, setCreatingBackup] = useState(false);
   const [retryingTelegram, setRetryingTelegram] = useState(false);
   const [retryTelegramError, setRetryTelegramError] = useState("");
+  const canRetryTelegram = Boolean(recoveryStatus?.lastVerified && recoveryStatus.lastVerified.status !== "sent" && recoveryStatus.configured);
+  const [truckSearch, setTruckSearch] = useState("");
   const [pricingView, setPricingView] = useState("home");
   const [pricingReview, setPricingReview] = useState(null);
   const loadRecoveryStatus = () => api("/api/recovery/status").then(setRecoveryStatus).catch(() => setRecoveryStatus(null));
@@ -53,11 +55,12 @@ export function SetupPage({ pricingOnly = false }) {
     }
   }
   const setupGroups = [
-    { key: "fleet", label: "Fleet", description: "Truck details", sections: [["trucks", "Trucks", "Add trucks and update driver details."]] },
+    { key: "fleet", label: "Truck Management", description: "Manage trucks and driver details", sections: [["trucks", "Trucks", "Add trucks and update driver details."]] },
     { key: "admin", label: "Administration", description: "People and data safety", sections: [["users", "Users & roles", "Manage access and passwords."], ...(isOwner ? [["backup", "Backup & recovery", "Create, download, or restore a backup."]] : [])] },
   ];
   const currentSetupGroup = setupGroups.find((group) => group.sections.some(([key]) => key === setupSection)) || setupGroups[0];
   const activeSection = pricingOnly ? "pricing" : setupSection;
+  const isSetupHome = !pricingOnly && activeSection === "home";
   const priceFormForMode = pricingMode === "driver" ? driverPriceForm : priceForm;
   const priceGroupsForMode = pricingMode === "driver" ? driverPriceGroups : companyPriceGroups;
   const priceForMode = price => pricingMode === "driver" ? price.truckSalaryUnitPrice : price.companyUnitPrice;
@@ -159,103 +162,179 @@ export function SetupPage({ pricingOnly = false }) {
   const PageWrapper = pricingOnly ? "div" : "main";
   return (
         <PageWrapper className={`app-content mx-auto grid max-w-[1500px] gap-4 p-4 ${pricingOnly ? "" : "pb-20 lg:pb-4"}`}>
-          {!pricingOnly && <PageHead title="Setup" meta="Choose one area to manage. Your changes save to the system as you make them." />}
+          {isSetupHome && <PageHead title="Setup" meta="Choose an area to manage. Each area opens its own focused workspace." />}
 
-          {!pricingOnly && <Panel>
-            <div className="mb-4 flex flex-wrap items-center justify-between gap-2 px-1">
-              <div><h2 className="text-sm font-black text-slate-900">What do you need to manage?</h2><p className="mt-0.5 text-xs font-semibold text-slate-500">Start with a category, then choose a task.</p></div>
+          {isSetupHome && <Panel>
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-3 px-1">
+              <div><h2 className="text-lg font-black text-slate-900">Choose a setup area</h2><p className="mt-1 text-sm font-semibold text-slate-500">Open a workspace for the tools you need.</p></div>
               <div className="text-xs font-bold text-slate-500">{data.trucks.filter((t) => t.active !== false).length} active trucks <span className="mx-1 text-slate-300">·</span> {staffUsers.length} staff users</div>
             </div>
-            <div className="grid gap-2 sm:grid-cols-3">
+            <div className="grid gap-3 md:grid-cols-2">
               {setupGroups.map((group) => (
                 <button
                   key={group.key}
                   type="button"
-                  onClick={() => { if (!group.sections.some(([key]) => key === setupSection)) setSetupSection(group.sections[0][0]); }}
-                  className={`flex min-h-[78px] items-center gap-3 rounded-2xl border p-4 text-left transition ${currentSetupGroup.key === group.key ? "border-teal-600 bg-teal-50 ring-2 ring-teal-100" : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"}`}
+                  onClick={() => setSetupSection(group.sections[0][0])}
+                  className="group flex min-h-36 items-center gap-4 rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:border-teal-300 hover:shadow-lg hover:shadow-slate-900/5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-100"
                 >
-                  <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${currentSetupGroup.key === group.key ? "bg-teal-700 text-white" : "bg-slate-100 text-slate-500"}`}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{group.key === "fleet" ? <><path d="M3 6h12v11H3z"/><path d="M15 10h4l3 3v4h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></> : group.key === "pricing" ? <><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></> : <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></>}</svg></span>
-                  <span><span className={`block text-sm font-black ${currentSetupGroup.key === group.key ? "text-teal-950" : "text-slate-800"}`}>{group.label}</span><span className="mt-1 block text-xs font-semibold text-slate-500">{group.description}</span></span>
+                  <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-slate-100 text-slate-600 transition group-hover:bg-teal-700 group-hover:text-white">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{group.key === "fleet" ? <><path d="M3 6h12v11H3z"/><path d="M15 10h4l3 3v4h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></> : <><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></>}</svg>
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-lg font-black text-slate-900">{group.label}</span>
+                    <span className="mt-1 block text-sm font-semibold text-slate-500">{group.description}</span>
+                    <span className="mt-3 inline-flex items-center gap-1 text-xs font-black text-teal-700">Open {group.label}<svg className="transition-transform group-hover:translate-x-1" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+                  </span>
                 </button>
               ))}
             </div>
-            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
-              <span className="mr-1 text-[10px] font-black uppercase tracking-[0.16em] text-slate-400">{currentSetupGroup.label} tasks</span>
-              {currentSetupGroup.sections.map(([key, label]) => <button key={key} type="button" onClick={() => setSetupSection(key)} className={`rounded-xl px-3.5 py-2 text-xs font-black transition ${activeSection === key ? "bg-slate-900 text-white" : "bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900"}`}>{label}</button>)}
-            </div>
           </Panel>}
 
-          {activeSection === "backup" && isOwner && (
-            <Panel>
-              <div className="flex flex-wrap items-start justify-between gap-3">
+          {!pricingOnly && !isSetupHome && (
+            <Panel className="!p-4 sm:!p-5">
+              <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                  <h2 className="text-xl font-black text-slate-900">Backup & Recovery</h2>
-                  <p className="mt-1 text-sm font-bold text-slate-500">After your last change, the system waits 1 hour, creates a verified recovery ZIP, and sends it to Telegram.</p>
+                  <Button type="button" variant="quiet" className="mb-3 min-h-9 px-2 text-xs" onClick={() => setSetupSection("home")}>
+                    <svg className="mr-1.5" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    All setup areas
+                  </Button>
+                  <div className="text-[10px] font-black uppercase tracking-[0.16em] text-teal-700">Setup workspace</div>
+                  <h1 className="mt-1 text-2xl font-black tracking-tight text-slate-900">{currentSetupGroup.label}</h1>
+                  <p className="mt-1 text-sm font-semibold text-slate-500">{currentSetupGroup.description}</p>
                 </div>
-                <span className={`rounded-full border px-3 py-1.5 text-xs font-black uppercase tracking-wide ${
-                  recoveryStatus?.protection === "protected"
-                    ? "border-emerald-200 bg-emerald-50 text-emerald-700"
-                    : recoveryStatus?.protection === "local_only"
-                      ? "border-amber-200 bg-amber-50 text-amber-700"
-                      : "border-red-200 bg-red-50 text-red-700"
-                }`}>
-                  {recoveryStatus?.protection === "protected" ? "Protected" : recoveryStatus?.protection === "local_only" ? "Local copy only" : "Not protected yet"}
-                </span>
+                {currentSetupGroup.sections.length > 1 && (
+                  <div className="flex flex-wrap gap-2 self-end rounded-2xl bg-slate-100 p-1.5" aria-label={`${currentSetupGroup.label} tasks`}>
+                    {currentSetupGroup.sections.map(([key, label]) => (
+                      <button key={key} type="button" onClick={() => setSetupSection(key)} className={`rounded-xl px-4 py-2.5 text-xs font-black transition ${activeSection === key ? "bg-slate-900 text-white shadow-sm" : "text-slate-600 hover:bg-white hover:text-slate-900"}`}>{label}</button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </Panel>
+          )}
+
+          {activeSection === "backup" && isOwner && (
+            <Panel className="overflow-hidden !p-0">
+              <div className="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-teal-950 px-5 py-6 text-white sm:px-7 sm:py-8">
+                <div className="pointer-events-none absolute -right-14 -top-24 h-64 w-64 rounded-full border border-white/10" />
+                <div className="pointer-events-none absolute -right-2 -top-12 h-40 w-40 rounded-full border border-teal-300/15" />
+                <div className="relative flex flex-wrap items-start justify-between gap-5">
+                  <div className="max-w-2xl">
+                    <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-white/10 bg-white/10 text-teal-200 shadow-lg shadow-black/10">
+                      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.7 3.2 7.8 7.5 9.5 4.3-1.7 7.5-4.8 7.5-9.5V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
+                    </div>
+                    <h2 className="text-2xl font-black tracking-tight sm:text-3xl">Backup &amp; Recovery</h2>
+                    <p className="mt-2 max-w-xl text-sm font-medium leading-6 text-slate-300">Keep a verified copy of your system data and statement files, ready to download or restore when needed.</p>
+                  </div>
+                  <span className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-black uppercase tracking-wider ${
+                    recoveryStatus?.protection === "protected"
+                      ? "border-emerald-300/25 bg-emerald-300/10 text-emerald-200"
+                      : recoveryStatus?.protection === "local_only"
+                        ? "border-amber-300/25 bg-amber-300/10 text-amber-200"
+                        : "border-rose-300/25 bg-rose-300/10 text-rose-200"
+                  }`}>
+                    <span className={`h-2 w-2 rounded-full ${recoveryStatus?.protection === "protected" ? "bg-emerald-300" : recoveryStatus?.protection === "local_only" ? "bg-amber-300" : "bg-rose-300"}`} />
+                    {recoveryStatus?.protection === "protected" ? "Protected" : recoveryStatus?.protection === "local_only" ? "Local copy only" : "Not protected yet"}
+                  </span>
+                </div>
+                <div className="relative mt-6 flex items-start gap-2.5 border-t border-white/10 pt-4 text-xs font-semibold leading-5 text-slate-300">
+                  <svg className="mt-0.5 shrink-0 text-teal-300" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
+                  Automatic backups run one hour after the latest data change. When Telegram is configured, verified recovery ZIPs are sent there automatically.
+                </div>
               </div>
 
-              <div className="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                  <div className="text-[10px] font-black uppercase tracking-wider text-slate-500">Latest backup</div>
-                  <div className="mt-1 text-sm font-black text-slate-900">{recoveryStatus?.details?.createdAt ? formatCambodiaDateTime(recoveryStatus.details.createdAt) : "No backup yet"}</div>
-                </div>
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                  <div className="text-[10px] font-black uppercase tracking-wider text-slate-500">ZIP size</div>
-                  <div className="mt-1 text-sm font-black text-slate-900">{recoveryStatus?.lastVerified?.fileSize ? `${(recoveryStatus.lastVerified.fileSize / 1024 / 1024).toFixed(2)} MB` : "—"}</div>
-                </div>
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                  <div className="text-[10px] font-black uppercase tracking-wider text-slate-500">System data</div>
-                  <div className="mt-1 text-sm font-black text-slate-900">{recoveryStatus?.details ? `${recoveryStatus.details.counts.statements} statements · ${recoveryStatus.details.counts.deliveries} deliveries` : "—"}</div>
-                </div>
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                  <div className="text-[10px] font-black uppercase tracking-wider text-slate-500">Last sent to Telegram</div>
-                  <div className="mt-1 text-sm font-black text-slate-900">{recoveryStatus?.lastSent?.sentAt ? `${formatCambodiaDateTime(recoveryStatus.lastSent.sentAt)} Cambodia` : recoveryStatus?.configured ? "Not sent yet" : "Not configured"}</div>
-                </div>
+              <div className="grid gap-3 p-4 sm:grid-cols-2 sm:p-6 xl:grid-cols-4">
+                {[
+                  { label: "Latest backup", value: recoveryStatus?.details?.createdAt ? formatCambodiaDateTime(recoveryStatus.details.createdAt) : "No backup yet", icon: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></> },
+                  { label: "Archive size", value: recoveryStatus?.lastVerified?.fileSize ? `${(recoveryStatus.lastVerified.fileSize / 1024 / 1024).toFixed(2)} MB` : "—", icon: <><path d="M4 7h16v13H4z"/><path d="M8 7V4h8v3M9 11h6M9 15h6"/></> },
+                  { label: "Included data", value: recoveryStatus?.details ? `${recoveryStatus.details.counts.statements} statements · ${recoveryStatus.details.counts.deliveries} deliveries` : "Waiting for backup details", icon: <><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></> },
+                  { label: "Telegram", value: recoveryStatus?.lastSent?.sentAt ? `${formatCambodiaDateTime(recoveryStatus.lastSent.sentAt)} Cambodia` : recoveryStatus?.configured ? "Waiting for first send" : "Not configured", icon: <><path d="m21 3-7.5 18-3.8-7.7L2 9.5 21 3Z"/><path d="m9.7 13.3 4.8-4.8"/></> }
+                ].map((item) => (
+                  <div key={item.label} className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50/80 p-4 transition hover:border-teal-200 hover:bg-teal-50/40">
+                    <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">
+                      <svg className="shrink-0 text-teal-700" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{item.icon}</svg>
+                      {item.label}
+                    </div>
+                    <div className="mt-2 break-words text-sm font-black leading-5 text-slate-900">{item.value}</div>
+                  </div>
+                ))}
               </div>
 
               {recoveryStatus?.lastVerified && (
-                <div className="mt-3 grid gap-2 rounded-2xl border border-slate-200 bg-white p-3 text-xs sm:grid-cols-[1fr_auto] sm:items-center">
-                  <div className="min-w-0">
-                    <div className="font-black uppercase tracking-wide text-slate-400">Latest recovery file</div>
-                    <div className="mt-0.5 break-all font-bold text-slate-700">{recoveryStatus.lastVerified.fileName}</div>
+                <div className="mx-4 rounded-2xl border border-slate-200 bg-white p-4 sm:mx-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-teal-700"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg></span>
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-black uppercase tracking-[0.14em] text-slate-500">Latest recovery file</div>
+                        <div className="mt-1 break-all text-xs font-bold leading-5 text-slate-800">{recoveryStatus.lastVerified.fileName}</div>
+                      </div>
+                    </div>
+                    <span className="rounded-full bg-slate-100 px-3 py-1.5 text-[10px] font-black uppercase tracking-wide text-slate-600">{recoveryReasonLabel(recoveryStatus.details?.reason)}</span>
                   </div>
-                  <div className="font-black text-slate-500">{recoveryReasonLabel(recoveryStatus.details?.reason)}</div>
                 </div>
               )}
 
               {recoveryStatus?.failed && (
-                <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm font-bold text-amber-800">
-                  {recoveryStatus.failed.status === "delivery_failed" ? "The ZIP is verified locally, but Telegram delivery failed." : "Backup creation failed."} {recoveryStatus.failed.nextAttemptAt ? `Automatic retry: ${formatCambodiaDateTime(recoveryStatus.failed.nextAttemptAt)} Cambodia. ` : "Automatic retry is scheduled. "}{recoveryStatus.failed.error}
+                <div className="mx-4 mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold leading-6 text-amber-900 sm:mx-6">
+                  <div className="font-black">{recoveryStatus.failed.status === "delivery_failed" ? "Telegram delivery needs attention" : "Backup creation failed"}</div>
+                  <div className="mt-1">{recoveryStatus.failed.status === "delivery_failed" ? "The verified ZIP is saved locally, but Telegram delivery did not complete." : "The system could not create a verified recovery ZIP."} {recoveryStatus.failed.nextAttemptAt ? `Automatic retry: ${formatCambodiaDateTime(recoveryStatus.failed.nextAttemptAt)} Cambodia. ` : "An automatic retry is scheduled. "}{recoveryStatus.failed.error}</div>
                 </div>
               )}
-              {retryTelegramError && <div className="mt-3 text-sm font-bold text-red-700">Retry failed: {retryTelegramError}</div>}
+              {retryTelegramError && <div role="alert" className="mx-4 mt-4 rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm font-bold text-rose-800 sm:mx-6">Retry failed: {retryTelegramError}</div>}
 
-              <div className="mt-5 flex flex-wrap gap-2">
-                <Button type="button" disabled={creatingBackup} onClick={handleCreateBackup}>{creatingBackup ? "Creating & verifying…" : "Create Backup Now"}</Button>
-                {recoveryStatus?.lastVerified && recoveryStatus.lastVerified.status !== "sent" && recoveryStatus.configured && (
-                  <Button type="button" variant="secondary" disabled={retryingTelegram} onClick={handleRetryTelegram}>
-                    {retryingTelegram ? "Sending to Telegram…" : "Retry Telegram Now"}
-                  </Button>
-                )}
-                <Button type="button" variant="secondary" disabled={!recoveryStatus?.lastVerified} onClick={downloadBackup}>Download Latest ZIP</Button>
-                <Button type="button" variant="danger" onClick={restoreBackup}>Restore From ZIP</Button>
+              <div className="mt-5 border-t border-slate-100 bg-slate-50/70 p-4 sm:px-6 sm:py-5">
+                <div>
+                  <h3 className="text-sm font-black text-slate-900">Backup actions</h3>
+                  <p className="mt-1 text-xs font-medium leading-5 text-slate-500">Create a fresh archive, save the latest one, or restore from a ZIP.</p>
+                </div>
+                <div className={`mt-4 grid w-full gap-3 sm:grid-cols-2 xl:grid-cols-3 ${canRetryTelegram ? "2xl:grid-cols-4" : ""}`}>
+                    <Button type="button" className="min-h-[68px] w-full justify-start gap-3 rounded-2xl px-4 text-left shadow-md shadow-teal-900/10 transition hover:-translate-y-0.5 hover:shadow-lg" disabled={creatingBackup} onClick={handleCreateBackup}>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white">
+                        {creatingBackup
+                          ? <svg className="animate-spin" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="3" opacity=".3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg>
+                          : <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>}
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-sm font-black">{creatingBackup ? "Creating backup…" : "Create Backup Now"}</span>
+                        <span className="mt-1 block text-[10px] font-semibold leading-4 text-teal-50/85">{creatingBackup ? "Verifying the archive" : "Capture the current system data"}</span>
+                      </span>
+                    </Button>
+                    {canRetryTelegram && (
+                      <Button type="button" variant="secondary" className="min-h-[68px] w-full justify-start gap-3 rounded-2xl px-4 text-left transition hover:-translate-y-0.5" disabled={retryingTelegram} onClick={handleRetryTelegram}>
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-700"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 7v5h-5"/><path d="M4.9 9a8 8 0 0 1 13.4-2L20 12M4 12v5h5"/><path d="M19.1 15a8 8 0 0 1-13.4 2L4 12"/></svg></span>
+                        <span><span className="block text-sm font-black">{retryingTelegram ? "Sending…" : "Retry Telegram"}</span><span className="mt-1 block text-[10px] font-semibold leading-4 text-slate-500">Send the saved ZIP again</span></span>
+                      </Button>
+                    )}
+                    <Button type="button" variant="secondary" className="min-h-[68px] w-full justify-start gap-3 rounded-2xl px-4 text-left transition hover:-translate-y-0.5" disabled={!recoveryStatus?.lastVerified} onClick={downloadBackup}>
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-700"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg></span>
+                      <span><span className="block text-sm font-black">Download Latest ZIP</span><span className="mt-1 block text-[10px] font-semibold leading-4 text-slate-500">Save the newest backup file</span></span>
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="danger"
+                      className="min-h-[68px] w-full justify-start gap-3 rounded-2xl px-4 text-left transition hover:-translate-y-0.5"
+                      onClick={restoreBackup}
+                      aria-label="Upload a recovery ZIP to restore the system"
+                    >
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-rose-100 text-rose-700"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg></span>
+                      <span>
+                        <span className="block text-sm font-black">Upload recovery ZIP</span>
+                        <span className="mt-1 block text-[10px] font-semibold leading-4 text-rose-700/75">Select a file to restore</span>
+                      </span>
+                    </Button>
+                </div>
+                <p className="mt-4 flex items-start gap-2 border-t border-slate-200/70 pt-3 text-xs font-medium leading-5 text-slate-500">
+                  <svg className="mt-0.5 shrink-0 text-amber-600" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg>
+                  Restoring replaces the current system data with the selected backup. Create a fresh backup first if you may need to return to today’s data.
+                </p>
               </div>
-              <p className="mt-4 text-xs font-bold text-slate-500">Creating or downloading a backup does not change your data. Restoring replaces current data, so use Restore only after data loss or damage.</p>
             </Panel>
           )}
 
           {activeSection === "trucks" && (
             <Panel>
-              <h2 className="mb-3 text-lg font-bold">Truck Master</h2>
+              <h2 className="mb-3 text-lg font-bold">Truck Management</h2>
               <form className="grid gap-3 md:grid-cols-2 xl:grid-cols-5" onSubmit={saveTruck}>
                 <Input placeholder="Truck No" required value={truckForm.truckNo} onChange={(e) => setTruckForm({ ...truckForm, truckNo: e.target.value.toUpperCase() })} />
                 <Select value={truckForm.truckType} onChange={(e) => setTruckForm({ ...truckForm, truckType: e.target.value })}>
@@ -271,56 +350,52 @@ export function SetupPage({ pricingOnly = false }) {
                   )}
                 </div>
               </form>
-              <div className="mt-4 grid gap-5 max-h-[640px] overflow-auto pr-1">
+              <div className="mt-6 flex flex-col gap-3 border-b border-slate-100 pb-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h3 className="text-sm font-black text-slate-900">Truck directory</h3>
+                  <p className="mt-0.5 text-xs font-semibold text-slate-500">{data.trucks.length} trucks · search by truck number, driver, or phone</p>
+                </div>
+                <div className="relative w-full sm:max-w-sm">
+                  <svg className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                  <Input aria-label="Search trucks" placeholder="Search trucks…" value={truckSearch} onChange={(event) => setTruckSearch(event.target.value)} className="pl-10" />
+                </div>
+              </div>
+              <div className="mt-4 grid gap-5">
                 {["With Crane", "Without Crane"].map((truckType) => {
                   const isCrane = truckType === "With Crane";
-                  const trucks = data.trucks.filter((t) => t.truckType === truckType);
+                  const allTypeTrucks = data.trucks.filter((truck) => truck.truckType === truckType);
+                  const query = truckSearch.trim().toLocaleLowerCase();
+                  const trucks = allTypeTrucks.filter((truck) => !query || [truck.truckNo, truck.driverName, truck.phone].some((value) => String(value || "").toLocaleLowerCase().includes(query)));
                   return (
                     <div key={truckType}>
-                      <div className="mb-2 flex items-center gap-2">
-                        <span className={`h-2 w-2 rounded-full ${isCrane ? "bg-teal-500" : "bg-sky-500"}`} />
-                        <h3 className="text-xs font-black uppercase tracking-widest text-slate-500">
-                          {truckTypeLabel(truckType)} — {trucks.length} trucks
-                        </h3>
+                      <div className="mb-2 flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2">
+                          <span className={`h-2.5 w-2.5 rounded-full ${isCrane ? "bg-teal-500" : "bg-sky-500"}`} />
+                          <h3 className="text-xs font-black uppercase tracking-widest text-slate-500">{truckTypeLabel(truckType)}</h3>
+                        </div>
+                        <span className="text-xs font-bold text-slate-400">{query ? `${trucks.length} of ${allTypeTrucks.length}` : `${trucks.length}`} trucks</span>
                       </div>
-                      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100">
                         {trucks.map((truck) => {
                           const isActive = truck.active !== false;
                           return (
-                            <div key={truck.truckNo} className={`overflow-hidden rounded-2xl border shadow-sm ${isActive ? "border-slate-200" : "border-slate-100 opacity-60"}`}>
-                              <div className={`flex items-center justify-between px-4 py-3 ${isCrane ? "bg-teal-700" : "bg-sky-700"}`}>
-                                <div className="flex items-center gap-2">
-                                  <span className="text-base font-black tracking-tight text-white">{truck.truckNo}</span>
-                                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-black ${isCrane ? "bg-teal-500/40 text-white" : "bg-sky-500/40 text-white"}`}>
-                                    {isCrane ? "CRANE" : "NO CRANE"}
-                                  </span>
-                                </div>
-                                {!isActive && (
-                                  <span className="rounded-full bg-white/20 px-2 py-0.5 text-[10px] font-black text-white">Inactive</span>
-                                )}
+                            <div key={truck.truckNo} className={`grid gap-3 px-4 py-3 sm:grid-cols-[minmax(150px,0.8fr)_minmax(160px,1fr)_minmax(130px,0.8fr)_auto] sm:items-center ${isActive ? "" : "bg-slate-50/70"}`}>
+                              <div className="flex min-w-0 items-center gap-2.5">
+                                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${isCrane ? "bg-teal-50 text-teal-700" : "bg-sky-50 text-sky-700"}`}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h12v11H3z"/><path d="M15 10h4l3 3v4h-7z"/><circle cx="7" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg></span>
+                                <div className="min-w-0"><div className={`truncate text-sm font-black ${isActive ? "text-slate-900" : "text-slate-500"}`}>{truck.truckNo}</div><div className="text-[10px] font-bold uppercase tracking-wide text-slate-400">{isActive ? truckTypeLabel(truckType) : "Inactive"}</div></div>
                               </div>
-                              <div className="bg-white px-4 py-3">
-                                <div className="flex items-center gap-2 text-sm font-black text-slate-700">
-                                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="text-slate-400"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                  {truck.driverName || <span className="font-bold text-slate-400">No driver assigned</span>}
-                                </div>
-                                {truck.phone && (
-                                  <div className="mt-1 flex items-center gap-2 text-xs font-bold text-slate-500">
-                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.56 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                                    {truck.phone}
-                                  </div>
-                                )}
-                                <div className="mt-3 flex gap-2">
-                                  <Button type="button" variant="secondary" onClick={() => setTruckForm(truck)}>Edit</Button>
-                                  <Button type="button" variant="danger" onClick={() => deleteTruck(truck)}>Delete</Button>
-                                </div>
+                              <div className={`truncate text-sm font-bold ${truck.driverName ? "text-slate-700" : "text-slate-400"}`}>{truck.driverName || "No driver assigned"}</div>
+                              <div className="text-xs font-semibold text-slate-500">{truck.phone || "No phone"}</div>
+                              <div className="flex gap-2 sm:justify-end">
+                                <Button type="button" variant="secondary" className="min-h-9 px-3 py-1.5 text-xs" onClick={() => setTruckForm(truck)}>Edit</Button>
+                                <Button type="button" variant="danger" className="min-h-9 px-3 py-1.5 text-xs" onClick={() => deleteTruck(truck)}>Delete</Button>
                               </div>
                             </div>
                           );
                         })}
                         {trucks.length === 0 && (
-                          <div className="rounded-2xl border border-dashed border-slate-200 p-6 text-center text-sm font-bold text-slate-400">
-                            No {truckTypeLabel(truckType).toLowerCase()} trucks yet.
+                          <div className="p-5 text-center text-sm font-bold text-slate-400">
+                            {query ? "No matching trucks in this group." : `No ${truckTypeLabel(truckType).toLowerCase()} trucks yet.`}
                           </div>
                         )}
                       </div>
