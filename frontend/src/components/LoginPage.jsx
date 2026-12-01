@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { setToken, setRole } from "../lib/api.js";
+import CambodiaBackground from "./CambodiaBackground.jsx";
 
 export function LoginPage({ onLogin }) {
   const [form, setForm] = useState({ username: "", password: "" });
@@ -29,10 +30,11 @@ export function LoginPage({ onLogin }) {
   }
 
   return (
-    <div className="login-screen min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-teal-900 flex items-center justify-center p-4">
-      <div className="w-full max-w-sm">
-        <div className="mb-8 text-center">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-600 shadow-lg shadow-teal-900/40">
+    <div className="login-screen min-h-screen flex items-center justify-center p-4">
+      <CambodiaBackground theme="nm" intensity={0.9} />
+      <div className="login-content">
+        <div className="login-brand text-center">
+          <div className="login-brand-mark mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-600 shadow-lg shadow-teal-900/40">
             <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 5v4h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/>
             </svg>
@@ -40,7 +42,7 @@ export function LoginPage({ onLogin }) {
           <h1 className="text-2xl font-black text-white tracking-tight">N&M Logistic</h1>
           <p className="mt-1 text-sm font-bold text-slate-400">Truck Delivery System</p>
         </div>
-        <div className="rounded-2xl bg-white/10 backdrop-blur border border-white/10 p-6 shadow-2xl">
+        <div className="login-form-panel">
           <h2 className="mb-5 text-base font-black text-white">Sign in to your account</h2>
           <form onSubmit={handleSubmit} className="grid gap-4">
             <div className="grid gap-1.5">
