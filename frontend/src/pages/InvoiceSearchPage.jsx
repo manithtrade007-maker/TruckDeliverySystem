@@ -57,7 +57,7 @@ export function InvoiceSearchPage() {
             <div className="mt-1 text-2xl font-black tabular-nums">{count.toLocaleString()}</div>
             <div className={`mt-1 text-xs font-semibold ${active ? "text-teal-100" : "text-slate-500"}`}>invoices</div>
             <div className={`mt-3 border-t pt-3 text-sm font-semibold tabular-nums ${active ? "border-teal-500 text-teal-50" : "border-slate-100 text-slate-600"}`}>
-              <div>{tons.toLocaleString(undefined, { maximumFractionDigits: 5 })} tons</div>
+              <div>{tons.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} tons</div>
               <div className="mt-1">{count.toLocaleString()} trips</div>
             </div>
           </button>;
