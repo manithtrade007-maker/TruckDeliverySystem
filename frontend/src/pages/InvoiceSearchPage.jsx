@@ -50,7 +50,7 @@ export function InvoiceSearchPage() {
         <div className="mt-1 text-3xl font-black tabular-nums text-teal-950">{yearTotal.toLocaleString()}</div>
       </div>
       <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
-        {monthlyCounts.map(({ month, count }) => {
+        {monthlyCounts.map(({ month, count, tons }) => {
           const active = selectedMonth === month;
           return <button key={month} type="button" aria-pressed={active} onClick={() => { setSelectedMonth(active ? "" : month); setPageNumber(1); }} className={`rounded-2xl border p-4 text-left transition focus:outline-none focus:ring-4 focus:ring-teal-100 ${active ? "border-teal-700 bg-teal-700 text-white shadow-sm" : "border-slate-200 bg-white text-slate-900 hover:border-teal-500"}`}>
             <div className={`text-xs font-black uppercase tracking-wide ${active ? "text-teal-100" : "text-slate-500"}`}>{monthName(month)}</div>
