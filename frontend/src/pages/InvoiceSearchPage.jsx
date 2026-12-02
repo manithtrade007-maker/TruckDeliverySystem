@@ -18,7 +18,9 @@ export function InvoiceSearchPage() {
   }, [data.deliveries]);
   const monthlyCounts = useMemo(() => Array.from({ length: 12 }, (_, index) => {
     const month = `${selectedYear}-${String(index + 1).padStart(2, "0")}`;
-    return { month, count: data.deliveries.filter(row => String(row.deliveryDate || "").slice(0, 7) === month).length };
+    const deliveries = data.deliveries.filter(row => String(row.deliveryDate || "").slice(0, 7) === month);
+    const tons = deliveries.reduce((total, row) => total + (Number(row.qtyTon) || 0), 0);
+    return { month, count: deliveries.length, tons };
   }), [data.deliveries, selectedYear]);
   const yearTotal = monthlyCounts.reduce((total, item) => total + item.count, 0);
   const matches = useMemo(() => data.deliveries
@@ -54,6 +56,10 @@ export function InvoiceSearchPage() {
             <div className={`text-xs font-black uppercase tracking-wide ${active ? "text-teal-100" : "text-slate-500"}`}>{monthName(month)}</div>
             <div className="mt-1 text-2xl font-black tabular-nums">{count.toLocaleString()}</div>
             <div className={`mt-1 text-xs font-semibold ${active ? "text-teal-100" : "text-slate-500"}`}>invoices</div>
+            <div className={`mt-3 border-t pt-3 text-sm font-semibold tabular-nums ${active ? "border-teal-500 text-teal-50" : "border-slate-100 text-slate-600"}`}>
+              <div>{tons.toLocaleString(undefined, { maximumFractionDigits: 5 })} tons</div>
+              <div className="mt-1">{count.toLocaleString()} trips</div>
+            </div>
           </button>;
         })}
       </div>
