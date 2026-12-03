@@ -103,7 +103,7 @@ function khmerMonthLabel(value) {
     "វិច្ឆិកា",
     "ធ្នូ"
   ];
-  return `ខែ${monthNames[Number(match[2]) - 1] || match[2]} ${match[1]}`;
+  return `${monthNames[Number(match[2]) - 1] || match[2]} ${match[1]}`;
 }
 
 function truckTypeFileLabel(truckType) {

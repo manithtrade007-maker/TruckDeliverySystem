@@ -75,7 +75,7 @@ test("driver payment Excel uses Khmer report labels", async () => {
   const sheet = await loadSalarySheet(0, 0, "2026-08");
   assert.equal(sheet.getCell("A2").value, "ការផ្ទៀងផ្ទាត់លេខរថយន្ត៖ 3G-0397");
   assert.equal(sheet.getCell("E2").value, "ខែ៖");
-  assert.equal(sheet.getCell("G2").value, "ខែសីហា 2026");
+  assert.equal(sheet.getCell("G2").value, "សីហា 2026");
   assert.equal(sheet.getCell("A3").value, "អ្នកបើកបរ៖ Driver");
   assert.equal(sheet.getCell("E3").value, "ប្រភេទរថយន្ត៖");
   assert.equal(sheet.getCell("G3").value, "ទ្បានស្ទូច");
