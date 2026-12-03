@@ -4,7 +4,7 @@ import { InvoiceSearchPage } from "./InvoiceSearchPage.jsx";
 import { useApp } from "../AppContext.js";
 import { Button, Input, Select, Field, Panel, KpiCard, MetricCard, MonthPicker, PageHead } from "../components/ui.jsx";
 import { localDate, today, currentMonth, money, roundMoney, unitMoney, parseMoney, locationMatchKey, locationBaseKey, priceEffectiveDate, routeKey, CRANE_LOCATION_ORDER, NO_CRANE_LOCATION_ORDER, makeLocationSort, craneLocationSort, noCraneLocationSort, deliverySort, truckTypeLabel, formatDate, formatDateTime, monthName, groupPriceHistory } from "../lib/format.js";
-import { getToken, getRole, setToken, setRole, api, downloadFile } from "../lib/api.js";
+import { getToken, getRole, setToken, setRole, api, downloadFile, viewPdf } from "../lib/api.js";
 
 function DriverPaymentPage() {
   const { data, driverPaymentSections, exportSalary, getDeduction, isAdmin, reportMonth, saveDeduction, selectedDriverPaymentSection, setDeductionEdits, setReportMonth, setReportTruckNo } = useApp();
@@ -67,7 +67,25 @@ function DriverPaymentPage() {
                           <td className="px-3 py-3 text-center whitespace-nowrap">{formatDate(row.deliveryDate)}</td>
                           <td className="px-3 py-3 tabular-nums">
                             <div>{row.invoiceNo}</div>
-                            {(() => { const s = data.statements.find(st => st.id === row.statementId); return s ? <div className="text-xs text-slate-400 font-normal">Stmt {s.statementNumber}</div> : null; })()}
+                            {(() => {
+                              const statement = data.statements.find((item) => item.id === row.statementId);
+                              if (!statement) return null;
+                              const hasPdf = Boolean(statement.scannedPdfOriginalName || statement.drivePdfUrl);
+                              const openStatementPdf = () => {
+                                if (statement.drivePdfUrl) {
+                                  window.open(statement.drivePdfUrl, "_blank", "noopener,noreferrer");
+                                  return;
+                                }
+                                viewPdf(`/api/statements/${encodeURIComponent(statement.id)}/pdf`).catch((error) => window.alert(error.message));
+                              };
+                              return hasPdf ? (
+                                <button type="button" onClick={openStatementPdf} title="Open statement PDF" className="text-xs font-normal text-sky-700 underline decoration-sky-300 underline-offset-2 hover:text-sky-900">
+                                  Stmt {statement.statementNumber}
+                                </button>
+                              ) : (
+                                <div className="text-xs text-slate-400 font-normal">Stmt {statement.statementNumber}</div>
+                              );
+                            })()}
                           </td>
                           <td className="px-3 py-3">{row.fromLocation}</td>
                           <td className="px-3 py-3">{row.toLocation}</td>
