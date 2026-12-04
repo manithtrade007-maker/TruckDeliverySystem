@@ -190,6 +190,27 @@ export function SetupPage({ pricingOnly = false }) {
             </div>
           </Panel>}
 
+          {isSetupHome && <a
+            href="https://kam-jey.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Open Kam Jey loan dashboard in a new tab"
+            className="group relative isolate flex min-h-36 items-center gap-4 overflow-hidden rounded-2xl border border-indigo-200/80 bg-gradient-to-br from-white via-indigo-50/80 to-violet-100/80 p-5 text-left shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-indigo-300 hover:shadow-lg hover:shadow-indigo-950/10 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-100"
+          >
+            <span aria-hidden="true" className="absolute -right-8 -top-12 -z-10 h-40 w-40 rounded-full bg-violet-200/50 blur-2xl transition group-hover:bg-violet-300/60" />
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white text-indigo-700 shadow-sm ring-1 ring-indigo-100 transition group-hover:scale-105">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 20h18M5 20V8l7-4 7 4v12M9 20v-6h6v6M8 9h.01M12 9h.01M16 9h.01" />
+              </svg>
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="mb-1 inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-[0.16em] text-indigo-700"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />Connected system</span>
+              <span className="block text-lg font-black tracking-tight text-slate-900">Kam Jey</span>
+              <span className="mt-0.5 block text-sm font-semibold text-slate-600">Loan dashboard</span>
+              <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-black text-indigo-700">Open system <svg className="transition-transform group-hover:translate-x-1" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" /></svg></span>
+            </span>
+          </a>}
+
           {!pricingOnly && !isSetupHome && (
             <Panel className="!p-4 sm:!p-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
