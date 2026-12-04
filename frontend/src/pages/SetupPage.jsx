@@ -212,7 +212,7 @@ export function SetupPage({ pricingOnly = false }) {
           </a>}
 
           {isSetupHome && <a
-            href="https://drive.google.com/drive/h"
+            href="https://drive.google.com/drive/folders/101AqRH-sJL-ziOh0DrCrwNn9rVj-4163?usp=sharing"
             target="_blank"
             rel="noopener noreferrer"
             aria-label="Open Google Drive in a new tab"
