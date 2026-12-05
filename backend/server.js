@@ -1673,6 +1673,23 @@ async function api(req, res, url, role = "admin") {
     });
   }
 
+  if (req.method === "POST" && url.pathname === "/api/statement-delivery/test-telegram") {
+    requireOwner();
+    if (!getTelegramConfig()) {
+      return sendJson(res, 400, { error: "Telegram is not configured for this server." });
+    }
+    const sentAt = new Date().toISOString();
+    const localTime = new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Phnom_Penh", dateStyle: "medium", timeStyle: "short"
+    }).format(new Date(sentAt));
+    await sendTelegramMessage([
+      "✅ N&M Logistic Telegram test",
+      "Statement Deadline reminders can send messages to this chat.",
+      `Test sent: ${localTime} Cambodia time`
+    ].join("\n"));
+    return sendJson(res, 200, { ok: true, sentAt });
+  }
+
   if (req.method === "PUT" && url.pathname === "/api/statement-delivery") {
     requireAdmin();
     const body = await readBody(req);
