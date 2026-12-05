@@ -35,7 +35,7 @@ export function DashboardPage() {
 
           <section className="flex flex-col gap-4 rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50 to-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="text-[10px] font-black uppercase tracking-wider text-teal-700">Statement Deadline</div>
+              <div className="text-[10px] font-black uppercase tracking-wider text-teal-700">Next Upcoming Statement Deadline</div>
               {upcomingDeadline ? <>
                 <div className="mt-1 text-xl font-black text-slate-900">{new Date(`${upcomingDeadline.date}T12:00:00`).toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric" })} · 9:00 AM</div>
                 <div className="text-sm font-bold text-slate-600">Cambodia time · {Math.max(0, Math.ceil((upcomingDeadline.at.getTime() - deadlineClock) / 86400000))} days remaining</div>

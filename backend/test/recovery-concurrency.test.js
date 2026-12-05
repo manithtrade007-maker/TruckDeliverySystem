@@ -17,7 +17,7 @@ function harness({ archive, deliver = async () => {} }) {
     createRecoveryArchive: archive,
     getTelegramConfig: () => true,
     retryRecoveryDelivery: deliver,
-    addActivity: () => {}, retryDelayMs: () => 1000,
+    addActivity: () => {}, retryDelayMs: () => 1000, recoveryRetryDelayMs: () => 1000,
   });
   vm.runInContext(`let recoveryBackupRunning = false;
     let recoveryBackupQueue = Promise.resolve();
@@ -37,7 +37,7 @@ test("verified local backup completes while Telegram upload is still pending", a
   const result = await h.run({ reason: "before-delete" });
   assert.equal(uploading, true);
   assert.equal(result.status, "local_only");
-  assert.ok(h.data.recoveryBackups[0].nextAttemptAt);
+  assert.equal(h.data.recoveryBackups[0].nextAttemptAt, null);
   assert.equal((await h.run({ reason: "before-delete" })).reason, "unchanged");
   finishUpload();
 });
