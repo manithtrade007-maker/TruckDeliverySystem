@@ -19,6 +19,7 @@ http://localhost:5058
 ## Current Features
 
 - Create monthly delivery statements.
+- View the full annual Statement Deadline schedule, which inherits the 2026 dates by default, edit year-specific changes, and receive Telegram reminders 3 days and 10 hours before each 9:00 AM Cambodia-time deadline.
 - Separate statement workflow for Crane and No Crane trucks.
 - Maximum 30 delivery rows per statement.
 - Manual statement number with duplicate prevention by month.

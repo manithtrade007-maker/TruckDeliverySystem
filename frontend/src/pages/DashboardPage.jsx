@@ -3,15 +3,22 @@ import { useApp } from "../AppContext.js";
 import { Button, Select, Panel, KpiCard, MetricCard, MonthPicker, PageHead } from "../components/ui.jsx";
 import { localDate, today, currentMonth, money, roundMoney, unitMoney, parseMoney, locationMatchKey, locationBaseKey, priceEffectiveDate, routeKey, CRANE_LOCATION_ORDER, NO_CRANE_LOCATION_ORDER, makeLocationSort, craneLocationSort, noCraneLocationSort, deliverySort, truckTypeLabel, formatDate, formatDateTime, formatCambodiaDateTime, monthName, groupPriceHistory } from "../lib/format.js";
 import { getToken, getRole, setToken, setRole, api, downloadFile } from "../lib/api.js";
+import { expandStatementDeadlineSchedule } from "../../../backend/lib/statement-delivery.js";
 
 export function DashboardPage() {
   const { activeTruckCount, activityPage, availableYears, dashOutstanding, data, flash, isAdmin, isOwner, monthlyTotals, page, reportMonth, reportYear, setActivityPage, setPage, setReportMonth, setReportTruckNo, setReportYear, statementCounts, statementSummaries, truckPerformance, yearSummary } = useApp();
   const [automation, setAutomation] = useState(null);
   const [recovery, setRecovery] = useState(null);
+  const [deadlineClock, setDeadlineClock] = useState(Date.now());
   const loadAutomation = () => api("/api/monthly-automation/status").then(setAutomation).catch(() => setAutomation(null));
   const loadRecovery = () => api("/api/recovery/status").then(setRecovery).catch(() => setRecovery(null));
   useEffect(() => { if (isAdmin) loadAutomation(); if (isOwner) loadRecovery(); }, [isAdmin, isOwner]);
+  useEffect(() => { const timer = setInterval(() => setDeadlineClock(Date.now()), 60000); return () => clearInterval(timer); }, []);
   const automationMonth = (value) => value ? new Date(`${value}-01T00:00:00`).toLocaleString("default", { month: "long", year: "numeric" }) : "—";
+  const upcomingDeadline = Object.entries(expandStatementDeadlineSchedule(data.settings?.statementDeliveryDeadlines || {}))
+    .map(([month, date]) => ({ month, date, at: new Date(`${date}T09:00:00+07:00`) }))
+    .filter((item) => Number.isFinite(item.at.getTime()) && item.at.getTime() >= deadlineClock)
+    .sort((a, b) => a.at - b.at)[0];
   return (
         <main className="app-content mx-auto grid max-w-[1500px] gap-5 p-4 pb-20 lg:pb-4">
           {/* Header */}
@@ -25,6 +32,20 @@ export function DashboardPage() {
             </div>
             <MonthPicker value={reportMonth} onChange={(event) => { setReportMonth(event.target.value); setReportTruckNo(""); }} />
           </div>
+
+          <section className="flex flex-col gap-4 rounded-2xl border border-teal-200 bg-gradient-to-r from-teal-50 to-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <div className="text-[10px] font-black uppercase tracking-wider text-teal-700">Statement Deadline</div>
+              {upcomingDeadline ? <>
+                <div className="mt-1 text-xl font-black text-slate-900">{new Date(`${upcomingDeadline.date}T12:00:00`).toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric" })} · 9:00 AM</div>
+                <div className="text-sm font-bold text-slate-600">Cambodia time · {Math.max(0, Math.ceil((upcomingDeadline.at.getTime() - deadlineClock) / 86400000))} days remaining</div>
+              </> : <div className="mt-1 font-bold text-slate-600">No future deadline is scheduled. Add dates on the Statement Deadline page.</div>}
+              <div className="mt-1 text-xs font-semibold text-slate-500">Telegram reminders: 3 days and 10 hours before</div>
+            </div>
+            <button type="button" onClick={() => setPage("statement-delivery")} className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-700 to-emerald-600 px-5 py-3 text-sm font-black text-white shadow-lg shadow-teal-900/15 ring-1 ring-inset ring-white/20 transition duration-200 hover:-translate-y-0.5 hover:from-teal-800 hover:to-emerald-700 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-200 active:translate-y-0">
+              View full year <svg className="transition-transform group-hover:translate-x-0.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </button>
+          </section>
 
           {isAdmin && (automation || recovery) && (
             <div className="grid gap-3 lg:grid-cols-2">

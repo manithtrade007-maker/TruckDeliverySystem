@@ -16,6 +16,7 @@ import { DashboardPage } from "./pages/DashboardPage.jsx";
 import { DataEntryPage } from "./pages/DataEntryPage.jsx";
 import { PricesPage } from "./pages/PricesPage.jsx";
 import { ReportsPage } from "./pages/ReportsPage.jsx";
+import { StatementDeliveryPage } from "./pages/StatementDeliveryPage.jsx";
 import "./styles.css";
 
 function App() {
@@ -25,6 +26,7 @@ function App() {
   const isOwner = userRole === "owner";
   const [page, setPage] = useState("dashboard");
   const [pricingMenuOpen, setPricingMenuOpen] = useState(false);
+  const [reportsMenuOpen, setReportsMenuOpen] = useState(false);
   const desktopNavRef = useRef(null);
   const desktopNavItemRefs = useRef({});
   const [navIndicator, setNavIndicator] = useState(null);
@@ -1549,21 +1551,31 @@ function App() {
   ];
   const pricingNavItems = isAdmin ? [["prices", "Prices", "compare"], ["prices", "Manage Prices", "manage"], ["reconciliation", "Compare Pay", "compare"]] : [];
   const pricingMenuActive = page === "prices" || page === "reconciliation";
+  const navItemIsActive = (key) => page === key || (key === "reports" && page === "statement-delivery");
+
+  function openReportDestination(destination) {
+    setPage(destination);
+    setReportsMenuOpen(false);
+    setPricingMenuOpen(false);
+  }
 
   function openPricingDestination(destination, tab) {
     setPage(destination);
     if (destination === "prices") setPricesTab(tab);
     setPricingMenuOpen(false);
+    setReportsMenuOpen(false);
   }
 
   function openMainPage(destination) {
     if (destination === "setup") setSetupSection("home");
     setPage(destination);
+    setPricingMenuOpen(false);
+    setReportsMenuOpen(false);
   }
 
   useLayoutEffect(() => {
     const nav = desktopNavRef.current;
-    const activeItem = desktopNavItemRefs.current[page] || (pricingMenuActive ? desktopNavItemRefs.current["pricing-pay"] : null);
+    const activeItem = desktopNavItemRefs.current[page] || (pricingMenuActive ? desktopNavItemRefs.current["pricing-pay"] : page === "statement-delivery" ? desktopNavItemRefs.current.reports : null);
     if (!nav || !activeItem) return undefined;
 
     const positionIndicator = () => {
@@ -1634,21 +1646,31 @@ function App() {
                 style={{ width: navIndicator.width, transform: `translateX(${navIndicator.left}px)` }}
               />
             )}
-            {navItems.map(([key, label]) => (
+            {navItems.map(([key, label]) => key === "reports" ? (
+              <div key={key} className="relative z-20">
+                <button
+                  ref={(element) => { desktopNavItemRefs.current.reports = element; }}
+                  type="button"
+                  onClick={() => { setReportsMenuOpen((open) => !open); setPricingMenuOpen(false); }}
+                  aria-haspopup="menu"
+                  aria-expanded={reportsMenuOpen}
+                  aria-current={navItemIsActive(key) ? "page" : undefined}
+                  className={`relative whitespace-nowrap rounded-xl px-4 py-2 text-[15px] font-black transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 ${navItemIsActive(key) ? "text-white" : "text-slate-700 hover:-translate-y-px hover:bg-white/80 hover:text-slate-950"}`}
+                >Reports <span aria-hidden="true" className={`ml-1 inline-block text-xs transition-transform ${reportsMenuOpen ? "rotate-180" : ""}`}>▾</span></button>
+                {reportsMenuOpen && <div role="menu" aria-label="Reports" className="absolute left-0 top-full mt-2 min-w-56 overflow-hidden rounded-xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/15">
+                  <button type="button" role="menuitem" onClick={() => openReportDestination("reports")} className={`block min-h-12 w-full rounded-lg px-4 py-3 text-left text-base font-bold hover:bg-teal-50 hover:text-teal-800 ${page === "reports" ? "text-teal-800" : "text-slate-700"}`}>Reports</button>
+                  <button type="button" role="menuitem" onClick={() => openReportDestination("statement-delivery")} className={`block min-h-12 w-full rounded-lg px-4 py-3 text-left text-base font-bold hover:bg-teal-50 hover:text-teal-800 ${page === "statement-delivery" ? "text-teal-800" : "text-slate-700"}`}>Statement Deadline</button>
+                </div>}
+              </div>
+            ) : (
               <button
                 key={key}
                 ref={(element) => { desktopNavItemRefs.current[key] = element; }}
                 type="button"
                 onClick={() => openMainPage(key)}
-                aria-current={page === key ? "page" : undefined}
-                className={`relative z-10 whitespace-nowrap rounded-xl px-4 py-2 text-[15px] font-black transition-[color,background-color,transform] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none ${
-                  page === key
-                    ? "text-white"
-                    : "text-slate-700 hover:-translate-y-px hover:bg-white/80 hover:text-slate-950"
-                }`}
-              >
-                {label}
-              </button>
+                aria-current={navItemIsActive(key) ? "page" : undefined}
+                className={`relative z-10 whitespace-nowrap rounded-xl px-4 py-2 text-[15px] font-black transition-[color,background-color,transform] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2 motion-reduce:transform-none motion-reduce:transition-none ${navItemIsActive(key) ? "text-white" : "text-slate-700 hover:-translate-y-px hover:bg-white/80 hover:text-slate-950"}`}
+              >{label}</button>
             ))}
             {isAdmin && <div className="relative z-20">
               <button
@@ -1690,6 +1712,8 @@ function App() {
 
       {page === "dashboard" ? (
         <DashboardPage />
+      ) : page === "statement-delivery" ? (
+        <StatementDeliveryPage />
       ) : page === "data-entry" ? (
         <DataEntryPage />
       ) : page === "reports" ? (
@@ -1853,15 +1877,21 @@ function App() {
 
       {/* Bottom navigation — mobile only */}
       <nav aria-label="Mobile navigation" className="mobile-navigation lg:hidden fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200 bg-white/95 backdrop-blur-sm pb-safe">
+        {reportsMenuOpen && <div role="menu" aria-label="Reports" className="absolute bottom-full left-1/2 mb-2 w-60 -translate-x-1/2 overflow-hidden rounded-xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/15">
+          <button type="button" role="menuitem" onClick={() => openReportDestination("reports")} className={`block min-h-12 w-full rounded-lg px-4 py-3 text-left text-sm font-bold hover:bg-teal-50 hover:text-teal-800 ${page === "reports" ? "text-teal-800" : "text-slate-700"}`}>Reports</button>
+          <button type="button" role="menuitem" onClick={() => openReportDestination("statement-delivery")} className={`block min-h-12 w-full rounded-lg px-4 py-3 text-left text-sm font-bold hover:bg-teal-50 hover:text-teal-800 ${page === "statement-delivery" ? "text-teal-800" : "text-slate-700"}`}>Statement Deadline</button>
+        </div>}
         <div className="flex items-center justify-around mx-auto px-1 h-16">
           {navItems.map(([key, label]) => {
-            const isActive = page === key;
+            const isActive = navItemIsActive(key);
             return (
               <button
                 key={key}
                 type="button"
-                onClick={() => openMainPage(key)}
+                onClick={() => key === "reports" ? (setReportsMenuOpen((open) => !open), setPricingMenuOpen(false)) : openMainPage(key)}
                 aria-current={isActive ? "page" : undefined}
+                aria-haspopup={key === "reports" ? "menu" : undefined}
+                aria-expanded={key === "reports" ? reportsMenuOpen : undefined}
                 className={`flex min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 font-black transition-[color,background-color,transform] duration-200 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-teal-500 motion-reduce:transform-none motion-reduce:transition-none ${
                   isActive ? "bg-teal-50 text-teal-700" : "text-slate-400 active:scale-95 active:text-slate-700"
                 }`}
@@ -1875,7 +1905,7 @@ function App() {
                   {key === "reconciliation" && <><path d="M3 7h18M3 17h18M7 3 3 7l4 4M17 13l4 4-4 4"/></>}
                   {key === "setup" && <><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></>}
                 </svg>
-                <span className="max-w-full truncate text-[10px] font-black leading-none">{key === "reconciliation" ? "Compare" : key === "data-entry" ? "Entry" : label}</span>
+                <span className="max-w-full truncate text-[10px] font-black leading-none">{key === "reconciliation" ? "Compare" : key === "data-entry" ? "Entry" : label}{key === "reports" ? " ▾" : ""}</span>
               </button>
             );
           })}

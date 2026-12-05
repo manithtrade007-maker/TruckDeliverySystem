@@ -20,6 +20,7 @@ import { buildMonthlyBundle } from "./lib/monthly-bundle.js";
 import { resolveGarageFee } from "./lib/garage-fees.js";
 import { cambodiaDateParts, nextMonthlyBundleSchedule, retryDelayMs, scheduledBundleMonth, scheduledCashBalanceMonth } from "./lib/monthly-automation.js";
 import { buildRecoveryArchive, inspectRecoveryArchive, recoveryChangeDue } from "./lib/recovery-backup.js";
+import { DEFAULT_STATEMENT_DEADLINES, expandStatementDeadlineSchedule, statementDeadlineReminders, validateStatementDeadlineSchedule } from "./lib/statement-delivery.js";
 import { getWarehouseProvinceId, inferProvinceId, isProvinceId } from "../shared/provinces.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -366,6 +367,8 @@ function normalizeDataShape(data) {
   data.monthlyBundleSends ||= [];
   data.recoveryBackups ||= [];
   data.settings.cashBalanceAlerts ||= [];
+  data.settings.statementDeliveryDeadlines ||= { ...DEFAULT_STATEMENT_DEADLINES };
+  data.settings.statementDeliveryReminders ||= [];
   data.prices = data.prices.map((price) => ({
     ...price,
     effectiveDate: price.effectiveDate || `${price.effectiveMonth || "2026-01"}-01`
@@ -782,6 +785,59 @@ async function sendTelegramMessage(text) {
     throw new Error(err.description || `Telegram API error ${res.status}`);
   }
   return { ok: true };
+}
+
+let statementDeadlineAutomationRunning = false;
+async function runStatementDeadlineAutomation(now = new Date()) {
+  if (statementDeadlineAutomationRunning || !getTelegramConfig()) return { sent: 0 };
+  statementDeadlineAutomationRunning = true;
+  let sent = 0;
+  try {
+    const snapshot = await readData();
+    const dueReminders = statementDeadlineReminders(expandStatementDeadlineSchedule(snapshot.settings.statementDeliveryDeadlines), now)
+      .filter((item) => Date.parse(item.deadlineAt) > now.getTime());
+    for (const reminder of dueReminders) {
+      const key = `${reminder.month}:${reminder.hoursBefore}`;
+      if ((snapshot.settings.statementDeliveryReminders || []).some((item) => item.key === key && item.status === "sent")) continue;
+      let claimed = false;
+      await updateData((data) => {
+        data.settings.statementDeliveryReminders ||= [];
+        const record = data.settings.statementDeliveryReminders.find((item) => item.key === key);
+        if (record?.status === "sent") return;
+        const nowIso = now.toISOString();
+        if (record?.nextAttemptAt && record.nextAttemptAt > nowIso) return;
+        if (record?.status === "sending" && Date.parse(record.updatedAt || 0) > now.getTime() - 10 * 60 * 1000) return;
+        const next = { key, month: reminder.month, date: reminder.date, hoursBefore: reminder.hoursBefore,
+          status: "sending", attempts: Number(record?.attempts || 0) + 1, sentAt: null, nextAttemptAt: null, error: null, updatedAt: nowIso };
+        if (record) Object.assign(record, next); else data.settings.statementDeliveryReminders.push(next);
+        claimed = true;
+      }, { skipDailyBackup: true, skipRecoverySchedule: true });
+      if (!claimed) continue;
+      const humanDate = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Phnom_Penh", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${reminder.date}T02:00:00Z`));
+      try {
+        await sendTelegramMessage(["📄 Statement delivery reminder", "", `Deadline: ${humanDate} at 9:00 AM Cambodia time`,
+          `Reminder: ${reminder.hoursBefore === 72 ? "3 days" : "10 hours"} before the deadline.`].join("\n"));
+        await updateData((data) => {
+          const record = data.settings.statementDeliveryReminders?.find((item) => item.key === key);
+          if (!record) return;
+          record.status = "sent"; record.sentAt = new Date().toISOString(); record.nextAttemptAt = null; record.error = null; record.updatedAt = record.sentAt;
+          addActivity(data, `${reminder.month} statement delivery reminder (${reminder.hoursBefore} hours before) sent to Telegram.`, "telegram");
+        }, { skipDailyBackup: true, skipRecoverySchedule: true });
+        sent += 1;
+      } catch (error) {
+        await updateData((data) => {
+          const record = data.settings.statementDeliveryReminders?.find((item) => item.key === key);
+          if (!record) return;
+          record.status = "failed"; record.error = String(error.message || error).slice(0, 500);
+          record.updatedAt = new Date().toISOString(); record.nextAttemptAt = new Date(now.getTime() + retryDelayMs(record.attempts)).toISOString();
+        }, { skipDailyBackup: true, skipRecoverySchedule: true });
+        console.error(`Statement deadline reminder failed for ${key}:`, error);
+      }
+    }
+    return { sent };
+  } finally {
+    statementDeadlineAutomationRunning = false;
+  }
 }
 
 async function createMonthlyBundle(data, month) {
@@ -1599,6 +1655,54 @@ async function api(req, res, url, role = "admin") {
   if (req.method === "GET" && url.pathname === "/api/telegram/status") {
     requireOwner();
     return sendJson(res, 200, { configured: Boolean(getTelegramConfig()) });
+  }
+
+  if (req.method === "GET" && url.pathname === "/api/statement-delivery") {
+    const overrides = data.settings.statementDeliveryDeadlines || { ...DEFAULT_STATEMENT_DEADLINES };
+    const currentYear = cambodiaDateParts(new Date()).year;
+    const schedule = expandStatementDeadlineSchedule(overrides, Math.min(2026, currentYear), Math.max(currentYear + 5, ...Object.keys(overrides).map((key) => Number(key.slice(0, 4)))));
+    const reminders = data.settings.statementDeliveryReminders || [];
+    return sendJson(res, 200, {
+      deadlines: schedule,
+      overrides,
+      reminders,
+      configured: Boolean(getTelegramConfig()),
+      timeZone: "Asia/Phnom_Penh",
+      deadlineTime: "09:00",
+      reminderHours: [72, 10]
+    });
+  }
+
+  if (req.method === "PUT" && url.pathname === "/api/statement-delivery") {
+    requireAdmin();
+    const body = await readBody(req);
+    const year = Number(body.year);
+    if (!Number.isInteger(year) || year < 2026 || year > 2100) throw new Error("Choose a valid schedule year.");
+    const yearDeadlines = validateStatementDeadlineSchedule(body.deadlines);
+    if (Object.keys(yearDeadlines).length !== 12 || Object.keys(yearDeadlines).some((month) => Number(month.slice(0, 4)) !== year)) {
+      throw new Error("Provide a deadline for all 12 months in the selected year.");
+    }
+    const updated = await updateData((current) => {
+      const previous = current.settings.statementDeliveryDeadlines || {};
+      const deadlines = { ...previous };
+      const changedMonths = new Set();
+      for (let month = 1; month <= 12; month += 1) {
+        const monthPart = String(month).padStart(2, "0");
+        const key = `${year}-${monthPart}`;
+        const defaultDate = DEFAULT_STATEMENT_DEADLINES[`2026-${monthPart}`];
+        const inheritedDate = defaultDate ? `${year}-${monthPart}-${defaultDate.slice(-2)}` : "";
+        const previousEffective = previous[key] || inheritedDate;
+        if (yearDeadlines[key] === inheritedDate) delete deadlines[key];
+        else deadlines[key] = yearDeadlines[key];
+        if (previousEffective !== yearDeadlines[key]) changedMonths.add(key);
+      }
+      current.settings.statementDeliveryDeadlines = deadlines;
+      current.settings.statementDeliveryReminders = (current.settings.statementDeliveryReminders || [])
+        .filter((item) => !changedMonths.has(item.month));
+      const currentYear = cambodiaDateParts(new Date()).year;
+      return { overrides: deadlines, deadlines: expandStatementDeadlineSchedule(deadlines, Math.min(2026, currentYear), Math.max(currentYear + 5, year, ...Object.keys(deadlines).map((key) => Number(key.slice(0, 4))))) };
+    });
+    return sendJson(res, 200, updated);
   }
 
   if (req.method === "GET" && url.pathname === "/api/monthly-automation/status") {
@@ -2729,5 +2833,9 @@ if (isMainModule) {
     recoveryStartupCheck.unref();
     const recoveryCheck = setInterval(() => runRecoveryScheduleCheck().catch((error) => console.error("Recovery schedule check failed:", error)), 5 * 60 * 1000);
     recoveryCheck.unref();
+    const statementDeadlineStartupCheck = setTimeout(() => runStatementDeadlineAutomation().catch((error) => console.error("Statement delivery startup check failed:", error)), 20000);
+    statementDeadlineStartupCheck.unref();
+    const statementDeadlineCheck = setInterval(() => runStatementDeadlineAutomation().catch((error) => console.error("Statement delivery reminder check failed:", error)), 60 * 1000);
+    statementDeadlineCheck.unref();
   });
 }
