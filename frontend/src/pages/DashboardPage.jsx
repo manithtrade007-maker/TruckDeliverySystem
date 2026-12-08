@@ -13,12 +13,16 @@ export function DashboardPage() {
   const loadAutomation = () => api("/api/monthly-automation/status").then(setAutomation).catch(() => setAutomation(null));
   const loadRecovery = () => api("/api/recovery/status").then(setRecovery).catch(() => setRecovery(null));
   useEffect(() => { if (isAdmin) loadAutomation(); if (isOwner) loadRecovery(); }, [isAdmin, isOwner]);
-  useEffect(() => { const timer = setInterval(() => setDeadlineClock(Date.now()), 60000); return () => clearInterval(timer); }, []);
+  useEffect(() => { const timer = setInterval(() => setDeadlineClock(Date.now()), 1000); return () => clearInterval(timer); }, []);
   const automationMonth = (value) => value ? new Date(`${value}-01T00:00:00`).toLocaleString("default", { month: "long", year: "numeric" }) : "—";
   const upcomingDeadline = Object.entries(expandStatementDeadlineSchedule(data.settings?.statementDeliveryDeadlines || {}))
     .map(([month, date]) => ({ month, date, at: new Date(`${date}T09:00:00+07:00`) }))
     .filter((item) => Number.isFinite(item.at.getTime()) && item.at.getTime() >= deadlineClock)
     .sort((a, b) => a.at - b.at)[0];
+  const deadlineTimeRemaining = upcomingDeadline ? Math.max(0, upcomingDeadline.at.getTime() - deadlineClock) : 0;
+  const deadlineHoursRemaining = Math.floor(deadlineTimeRemaining / 3600000);
+  const deadlineMinutesRemaining = Math.floor((deadlineTimeRemaining % 3600000) / 60000);
+  const deadlineSecondsRemaining = Math.floor((deadlineTimeRemaining % 60000) / 1000);
   return (
         <main className="app-content mx-auto grid max-w-[1500px] gap-5 p-4 pb-20 lg:pb-4">
           {/* Header */}
@@ -37,10 +41,10 @@ export function DashboardPage() {
             <div>
               <div className="text-[10px] font-black uppercase tracking-wider text-teal-700">Next Upcoming Statement Deadline</div>
               {upcomingDeadline ? <>
-                <div className="mt-1 text-xl font-black text-slate-900">{new Date(`${upcomingDeadline.date}T12:00:00`).toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric" })} · 9:00 AM</div>
+                <div className="mt-1 text-xl font-black text-slate-900">{new Date(`${upcomingDeadline.date}T12:00:00`).toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric" })} · {new Intl.DateTimeFormat("en", { timeZone: "Asia/Phnom_Penh", weekday: "long" }).format(upcomingDeadline.at)} · 9:00 AM</div>
                 <div className="text-sm font-bold text-slate-600">Cambodia time · {Math.max(0, Math.ceil((upcomingDeadline.at.getTime() - deadlineClock) / 86400000))} days remaining</div>
+                <div className="text-sm font-bold tabular-nums text-slate-600">Time left · {deadlineHoursRemaining}h {deadlineMinutesRemaining}m {deadlineSecondsRemaining}s</div>
               </> : <div className="mt-1 font-bold text-slate-600">No future deadline is scheduled. Add dates on the Statement Deadline page.</div>}
-              <div className="mt-1 text-xs font-semibold text-slate-500">Telegram reminders: 3 days and 10 hours before</div>
             </div>
             <button type="button" onClick={() => setPage("statement-delivery")} className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-700 to-emerald-600 px-5 py-3 text-sm font-black text-white shadow-lg shadow-teal-900/15 ring-1 ring-inset ring-white/20 transition duration-200 hover:-translate-y-0.5 hover:from-teal-800 hover:to-emerald-700 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-200 active:translate-y-0">
               View full year <svg className="transition-transform group-hover:translate-x-0.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
