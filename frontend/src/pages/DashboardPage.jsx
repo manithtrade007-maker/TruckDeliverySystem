@@ -43,7 +43,12 @@ export function DashboardPage() {
               {upcomingDeadline ? <>
                 <div className="mt-1 text-xl font-black text-slate-900">{new Date(`${upcomingDeadline.date}T12:00:00`).toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric" })} · {new Intl.DateTimeFormat("en", { timeZone: "Asia/Phnom_Penh", weekday: "long" }).format(upcomingDeadline.at)} · 9:00 AM</div>
                 <div className="text-sm font-bold text-slate-600">Cambodia time · {Math.max(0, Math.ceil((upcomingDeadline.at.getTime() - deadlineClock) / 86400000))} days remaining</div>
-                <div className="text-sm font-bold tabular-nums text-slate-600">Time left · {deadlineHoursRemaining}h {deadlineMinutesRemaining}m {deadlineSecondsRemaining}s</div>
+                <div className="mt-2 flex flex-wrap items-center gap-2 text-sm font-bold text-slate-600">
+                  <span>Time left</span>
+                  <span className="inline-flex items-center rounded-lg border border-slate-800 bg-slate-900 px-3 py-1 font-mono text-lg font-bold leading-none tracking-wider text-emerald-300 shadow-inner shadow-black/20 tabular-nums" aria-label={`${deadlineHoursRemaining} hours, ${deadlineMinutesRemaining} minutes, ${deadlineSecondsRemaining} seconds remaining`}>
+                    {deadlineHoursRemaining}:{String(deadlineMinutesRemaining).padStart(2, "0")}:{String(deadlineSecondsRemaining).padStart(2, "0")}
+                  </span>
+                </div>
               </> : <div className="mt-1 font-bold text-slate-600">No future deadline is scheduled. Add dates on the Statement Deadline page.</div>}
             </div>
             <button type="button" onClick={() => setPage("statement-delivery")} className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-700 to-emerald-600 px-5 py-3 text-sm font-black text-white shadow-lg shadow-teal-900/15 ring-1 ring-inset ring-white/20 transition duration-200 hover:-translate-y-0.5 hover:from-teal-800 hover:to-emerald-700 hover:shadow-xl focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-200 active:translate-y-0">
