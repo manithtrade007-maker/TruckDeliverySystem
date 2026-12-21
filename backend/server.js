@@ -9,7 +9,7 @@ import { DatabaseSync } from "node:sqlite";
 import ExcelJS from "exceljs";
 import { locationReportWorkbook } from "./lib/location-report-export.js";
 import {
-  money, unitMoney, formatDotDate, currentLocalDate, slug, numericMonthFilePart, monthLabel, truckTypeLabel, statementExportFileName, accountingWorkbook, salaryWorkbook, salaryPdf, monthlyTruckPerformance, priceComparisonWorkbook, priceComparisonPdf, dashboardExport, buildZip, drawRect, drawText, readJpegInfo, buildPdf, tablePdf, statementPdf, dashboardPdf,
+  money, unitMoney, formatDotDate, currentLocalDate, slug, numericMonthFilePart, monthLabel, truckTypeLabel, statementExportFileName, accountingWorkbook, salaryWorkbook, salaryPdf, monthlyTruckPerformance, priceComparisonWorkbook, priceComparisonPdf, dashboardExport, statementDeadlineWorkbook, buildZip, drawRect, drawText, readJpegInfo, buildPdf, tablePdf, statementPdf, dashboardPdf,
   PDF_PAGE_WIDTH, PDF_PAGE_HEIGHT, PDF_PAGE_MARGIN
 } from "./lib/exports.js";
 import { sendJson, sendText, readBody, parseQuery } from "./lib/http.js";
@@ -2572,6 +2572,18 @@ async function api(req, res, url, role = "admin") {
     res.writeHead(200, {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
       "Content-Disposition": `attachment; filename="location-report-${query.month}-${query.truckType === "With Crane" ? "crane" : query.truckType === "Without Crane" ? "no-crane" : "all"}.xlsx"`
+    });
+    return res.end(buffer);
+  }
+
+  if (req.method === "GET" && url.pathname === "/api/export/statement-deadlines") {
+    const year = Number(query.year);
+    if (!Number.isInteger(year) || year < 2026 || year > 2100) throw new Error("Please select a valid deadline year.");
+    const schedule = expandStatementDeadlineSchedule(data.settings.statementDeliveryDeadlines || {}, year, year);
+    const buffer = await statementDeadlineWorkbook(schedule, year);
+    res.writeHead(200, {
+      "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+      "Content-Disposition": `attachment; filename="statement-deadlines-${year}.xlsx"`
     });
     return res.end(buffer);
   }

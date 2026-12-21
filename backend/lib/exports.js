@@ -26,6 +26,35 @@ export function unitMoney(value) {
   return `${whole}.${decimal.slice(0, 3).padEnd(3, "0")}`;
 }
 
+export async function statementDeadlineWorkbook(deadlines, year) {
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = "N&M Logistic";
+  workbook.subject = `Statement deadlines for ${year}`;
+  const sheet = workbook.addWorksheet("Statement Deadlines");
+  sheet.columns = [
+    { header: "Month", key: "month", width: 20 },
+    { header: "Deadline", key: "deadline", width: 22 },
+    { header: "Weekday", key: "weekday", width: 18 },
+    { header: "Time", key: "time", width: 28 }
+  ];
+  sheet.getRow(1).font = { bold: true, color: { argb: "FFFFFFFF" } };
+  sheet.getRow(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F766E" } };
+  for (let monthNumber = 1; monthNumber <= 12; monthNumber += 1) {
+    const month = `${year}-${String(monthNumber).padStart(2, "0")}`;
+    const date = deadlines[month] || "";
+    const dateValue = date ? new Date(`${date}T09:00:00+07:00`) : null;
+    sheet.addRow({
+      month: new Date(`${month}-01T12:00:00`).toLocaleString("en", { month: "long", year: "numeric", timeZone: "Asia/Phnom_Penh" }),
+      deadline: date ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Phnom_Penh", day: "numeric", month: "long", year: "numeric" }).format(dateValue) : "Not scheduled",
+      weekday: date ? new Intl.DateTimeFormat("en", { timeZone: "Asia/Phnom_Penh", weekday: "long" }).format(dateValue) : "",
+      time: date ? "9:00 AM Cambodia time" : ""
+    });
+  }
+  sheet.autoFilter = { from: "A1", to: "D13" };
+  sheet.views = [{ state: "frozen", ySplit: 1 }];
+  return workbook.xlsx.writeBuffer();
+}
+
 function formatShortDate(value) {
   const text = normalizeText(value);
   const match = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);

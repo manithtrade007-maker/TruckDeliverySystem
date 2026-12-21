@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useApp } from "../AppContext.js";
 import { Input, PageHead, Panel, Select } from "../components/ui.jsx";
-import { api } from "../lib/api.js";
+import { api, downloadFile } from "../lib/api.js";
 import { expandStatementDeadlineSchedule } from "../../../backend/lib/statement-delivery.js";
 
 const monthName = (month) => new Date(`${month}-01T12:00:00`).toLocaleString("en", { month: "long" });
@@ -77,6 +77,9 @@ export function StatementDeliveryPage() {
           {isAdmin && <button type="button" onClick={saveSchedule} disabled={saving} className="group inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-teal-700 to-emerald-600 px-5 py-3 text-sm font-black text-white shadow-md shadow-teal-900/15 ring-1 ring-inset ring-white/20 transition duration-200 hover:-translate-y-0.5 hover:from-teal-800 hover:to-emerald-700 hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-200 active:translate-y-0 disabled:translate-y-0 disabled:cursor-wait disabled:opacity-70">
             {saving ? <><svg className="animate-spin" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity=".3" strokeWidth="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg>Saving…</> : <>Save schedule<svg className="transition-transform group-hover:translate-x-0.5" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></>}
           </button>}
+          <button type="button" onClick={() => downloadFile(`/api/export/statement-deadlines?year=${year}`).catch((error) => flash(error.message, "error"))} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-teal-300 hover:text-teal-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-100">
+            Download Excel
+          </button>
           {isOwner && <button type="button" onClick={sendTelegramTest} disabled={!configured || testingTelegram} title={configured ? "Send a one-time test message to the configured Telegram chat" : "Telegram is not configured on this server"} className="group inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-sky-200 bg-gradient-to-b from-white to-sky-50 px-3 py-2 text-xs font-black text-sky-800 shadow-sm shadow-sky-900/5 transition hover:-translate-y-0.5 hover:border-sky-400 hover:from-sky-50 hover:to-sky-100 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-100 active:translate-y-0 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50">
             {testingTelegram ? <><svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity=".3" strokeWidth="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg>Sending…</> : <>Send test message<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7Z"/></svg></>}
           </button>}
