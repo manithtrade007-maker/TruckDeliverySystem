@@ -142,19 +142,7 @@ html {
   box-shadow: 0 24px 64px rgba(2, 6, 23, 0.3), inset 0 1px rgba(255, 255, 255, 0.04);
 }
 
-/* Keep the animation in its own left-side viewport area on small screens. */
-.login-screen > div[aria-hidden="true"] {
-  inset: 0 0 auto 0 !important;
-  height: 34vh !important;
-  background: #0f172a !important;
-}
-
 @media (min-width: 64rem) {
-  .login-screen > div[aria-hidden="true"] {
-    inset: 0 50% 0 0 !important;
-    height: auto !important;
-  }
-
   .login-content {
     position: absolute;
     top: 50%;
@@ -164,31 +152,6 @@ html {
     display: block;
     margin: 0;
     transform: translate(-50%, -50%);
-  }
-
-  .login-brand {
-    margin-bottom: 1.5rem;
-    text-align: center;
-  }
-
-  .login-brand-mark {
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  .login-brand h1,
-  .login-brand p {
-    text-shadow: 0 2px 16px rgba(2, 6, 23, 0.8);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .login-screen .cb-orb {
-    animation: none !important;
-  }
-
-  .login-screen svg g:has(> animateMotion) {
-    visibility: hidden;
   }
 }
 
