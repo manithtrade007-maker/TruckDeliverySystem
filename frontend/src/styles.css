@@ -108,7 +108,7 @@ html {
   padding: max(1.5rem, var(--safe-top)) max(1rem, var(--safe-right))
     max(1.5rem, var(--safe-bottom)) max(1rem, var(--safe-left));
   overflow-x: hidden;
-  background: #0f172a;
+  background: #07111f;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -144,12 +144,12 @@ html {
 .login-form-panel {
   width: 100%;
   padding: 1.5rem;
-  border: 1px solid rgba(45, 212, 191, 0.24);
+  border: 1px solid rgba(79, 158, 163, 0.4);
   border-radius: 1.5rem;
-  background: rgba(17, 31, 53, 0.94);
+  background: rgba(12, 32, 51, 0.96);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  box-shadow: 0 24px 64px rgba(2, 6, 23, 0.3), inset 0 1px rgba(255, 255, 255, 0.04);
+  box-shadow: 0 24px 64px rgba(2, 6, 23, 0.42), 0 0 28px rgba(47, 143, 157, 0.08), inset 0 1px rgba(255, 255, 255, 0.04);
 }
 
 @media (min-width: 64rem) {

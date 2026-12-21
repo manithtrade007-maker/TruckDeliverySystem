@@ -216,10 +216,11 @@ export default function CambodiaBackground({ intensity = 1 }) {
         context.beginPath();
         context.arc(...position, 3, 0, Math.PI * 2);
         context.fill();
-        const side = N[id][3] || 1;
+        let side = N[id][3] || 1;
+        context.font = `600 ${scale < 130 ? 10 : 14}px system-ui, sans-serif`;
+        if (side < 0 && position[0] - context.measureText(N[id][2]).width - 11 < 8) side = 1;
         const labelX = position[0] + side * 11;
         const labelY = position[1] + (id === "KD" ? 5 : 0);
-        context.font = `600 ${scale < 130 ? 10 : 14}px system-ui, sans-serif`;
         context.textBaseline = "middle";
         context.textAlign = side > 0 ? "left" : "right";
         context.lineWidth = 4;

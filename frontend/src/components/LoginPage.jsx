@@ -41,7 +41,7 @@ export function LoginPage({ onLogin }) {
               <input
                 type="text" autoComplete="username" autoCapitalize="none" spellCheck={false} required
                 value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })}
-                className="rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-bold text-white placeholder-slate-400 outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-400/20"
+                className="rounded-xl border border-[#6fb9c04d] bg-[#07111f] px-4 py-2.5 text-sm font-bold text-[#eaf6f8] placeholder-slate-400 outline-none focus:border-[#50e6d2] focus:ring-2 focus:ring-[#50e6d2]/20"
                 placeholder="Enter username"
               />
             </div>
@@ -50,14 +50,14 @@ export function LoginPage({ onLogin }) {
               <input
                 type="password" autoComplete="current-password" required
                 value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })}
-                className="rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-sm font-bold text-white placeholder-slate-400 outline-none focus:border-teal-400 focus:ring-2 focus:ring-teal-400/20"
+                className="rounded-xl border border-[#6fb9c04d] bg-[#07111f] px-4 py-2.5 text-sm font-bold text-[#eaf6f8] placeholder-slate-400 outline-none focus:border-[#50e6d2] focus:ring-2 focus:ring-[#50e6d2]/20"
                 placeholder="Enter password"
               />
             </div>
             {error && <p className="rounded-lg bg-red-500/20 border border-red-500/30 px-3 py-2 text-xs font-black text-red-300">{error}</p>}
             <button
               type="submit" disabled={loading}
-              className="mt-1 w-full rounded-xl bg-teal-600 px-4 py-2.5 text-sm font-black text-white shadow-lg shadow-teal-900/30 hover:bg-teal-500 disabled:opacity-60 transition"
+              className="mt-1 w-full rounded-xl bg-[#ffb84d] px-4 py-2.5 text-sm font-black text-[#07111f] shadow-lg shadow-amber-900/30 transition hover:bg-[#ffd078] disabled:opacity-60"
             >
               {loading ? "Signing in…" : "Sign In"}
             </button>
