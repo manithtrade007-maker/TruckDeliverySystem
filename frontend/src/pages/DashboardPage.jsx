@@ -16,7 +16,7 @@ export function DashboardPage() {
   useEffect(() => { const timer = setInterval(() => setDeadlineClock(Date.now()), 1000); return () => clearInterval(timer); }, []);
   const automationMonth = (value) => value ? new Date(`${value}-01T00:00:00`).toLocaleString("default", { month: "long", year: "numeric" }) : "—";
   const upcomingDeadline = Object.entries(expandStatementDeadlineSchedule(data.settings?.statementDeliveryDeadlines || {}))
-    .map(([month, date]) => ({ month, date, at: new Date(`${date}T09:00:00+07:00`) }))
+    .map(([month, date]) => ({ month, date, at: new Date(`${date}T10:00:00+07:00`) }))
     .filter((item) => Number.isFinite(item.at.getTime()) && item.at.getTime() >= deadlineClock)
     .sort((a, b) => a.at - b.at)[0];
   const deadlineTimeRemaining = upcomingDeadline ? Math.max(0, upcomingDeadline.at.getTime() - deadlineClock) : 0;
@@ -41,7 +41,7 @@ export function DashboardPage() {
             <div>
               <div className="text-[10px] font-black uppercase tracking-wider text-teal-700">Next Upcoming Statement Deadline</div>
               {upcomingDeadline ? <>
-                <div className="mt-1 text-xl font-black text-slate-900">{new Date(`${upcomingDeadline.date}T12:00:00`).toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric" })} · {new Intl.DateTimeFormat("en", { timeZone: "Asia/Phnom_Penh", weekday: "long" }).format(upcomingDeadline.at)} · 9:00 AM</div>
+                <div className="mt-1 text-xl font-black text-slate-900">{new Date(`${upcomingDeadline.date}T12:00:00`).toLocaleDateString("en", { month: "long", day: "numeric", year: "numeric" })} · {new Intl.DateTimeFormat("en", { timeZone: "Asia/Phnom_Penh", weekday: "long" }).format(upcomingDeadline.at)} · 10:00 AM</div>
                 <div className="text-sm font-bold text-slate-600">Cambodia time · {Math.max(0, Math.ceil((upcomingDeadline.at.getTime() - deadlineClock) / 86400000))} days remaining</div>
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-sm font-bold text-slate-600">
                   <span>Time left</span>

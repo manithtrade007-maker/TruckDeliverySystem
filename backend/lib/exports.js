@@ -42,17 +42,43 @@ export async function statementDeadlineWorkbook(deadlines, year) {
   for (let monthNumber = 1; monthNumber <= 12; monthNumber += 1) {
     const month = `${year}-${String(monthNumber).padStart(2, "0")}`;
     const date = deadlines[month] || "";
-    const dateValue = date ? new Date(`${date}T09:00:00+07:00`) : null;
+    const dateValue = date ? new Date(`${date}T10:00:00+07:00`) : null;
     sheet.addRow({
       month: new Date(`${month}-01T12:00:00`).toLocaleString("en", { month: "long", year: "numeric", timeZone: "Asia/Phnom_Penh" }),
       deadline: date ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Phnom_Penh", day: "numeric", month: "long", year: "numeric" }).format(dateValue) : "Not scheduled",
       weekday: date ? new Intl.DateTimeFormat("en", { timeZone: "Asia/Phnom_Penh", weekday: "long" }).format(dateValue) : "",
-      time: date ? "9:00 AM Cambodia time" : ""
+      time: date ? "10:00 AM Cambodia time" : ""
     });
   }
   sheet.autoFilter = { from: "A1", to: "D13" };
   sheet.views = [{ state: "frozen", ySplit: 1 }];
   return workbook.xlsx.writeBuffer();
+}
+
+export function statementDeadlinePdf(deadlines, year) {
+  const rows = Array.from({ length: 12 }, (_, index) => {
+    const monthNumber = index + 1;
+    const month = `${year}-${String(monthNumber).padStart(2, "0")}`;
+    const date = deadlines[month] || "";
+    const dateValue = date ? new Date(`${date}T10:00:00+07:00`) : null;
+    return {
+      month: new Date(`${month}-01T12:00:00`).toLocaleString("en", { month: "long", year: "numeric", timeZone: "Asia/Phnom_Penh" }),
+      deadline: date ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Phnom_Penh", day: "2-digit", month: "2-digit", year: "2-digit" }).format(dateValue) : "Not scheduled",
+      weekday: date ? new Intl.DateTimeFormat("en", { timeZone: "Asia/Phnom_Penh", weekday: "long" }).format(dateValue) : "",
+      time: date ? "10:00 AM Cambodia time" : ""
+    };
+  });
+  return tablePdf({
+    title: `Statement Deadline Schedule ${year}`,
+    subtitle: "All deadlines are at 10:00 AM Cambodia time.",
+    columns: [
+      { label: "Month", key: "month", width: 150 },
+      { label: "Deadline (DD/MM/YY)", key: "deadline", width: 115 },
+      { label: "Weekday", key: "weekday", width: 115 },
+      { label: "Time", key: "time", width: 160 }
+    ],
+    rows
+  });
 }
 
 function formatShortDate(value) {

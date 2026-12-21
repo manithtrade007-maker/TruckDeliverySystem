@@ -1,5 +1,5 @@
 export const STATEMENT_DEADLINE_TIME_ZONE = "Asia/Phnom_Penh";
-export const STATEMENT_DEADLINE_HOUR = 9;
+export const STATEMENT_DEADLINE_HOUR = 10;
 export const STATEMENT_REMINDER_OFFSETS_HOURS = [72, 10];
 
 // Dates supplied for 2026. Future years can be entered from the Statement Delivery page.

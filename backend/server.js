@@ -9,7 +9,7 @@ import { DatabaseSync } from "node:sqlite";
 import ExcelJS from "exceljs";
 import { locationReportWorkbook } from "./lib/location-report-export.js";
 import {
-  money, unitMoney, formatDotDate, currentLocalDate, slug, numericMonthFilePart, monthLabel, truckTypeLabel, statementExportFileName, accountingWorkbook, salaryWorkbook, salaryPdf, monthlyTruckPerformance, priceComparisonWorkbook, priceComparisonPdf, dashboardExport, statementDeadlineWorkbook, buildZip, drawRect, drawText, readJpegInfo, buildPdf, tablePdf, statementPdf, dashboardPdf,
+  money, unitMoney, formatDotDate, currentLocalDate, slug, numericMonthFilePart, monthLabel, truckTypeLabel, statementExportFileName, accountingWorkbook, salaryWorkbook, salaryPdf, monthlyTruckPerformance, priceComparisonWorkbook, priceComparisonPdf, dashboardExport, statementDeadlineWorkbook, statementDeadlinePdf, buildZip, drawRect, drawText, readJpegInfo, buildPdf, tablePdf, statementPdf, dashboardPdf,
   PDF_PAGE_WIDTH, PDF_PAGE_HEIGHT, PDF_PAGE_MARGIN
 } from "./lib/exports.js";
 import { sendJson, sendText, readBody, parseQuery } from "./lib/http.js";
@@ -815,7 +815,7 @@ async function runStatementDeadlineAutomation(now = new Date()) {
       if (!claimed) continue;
       const humanDate = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Phnom_Penh", day: "numeric", month: "long", year: "numeric" }).format(new Date(`${reminder.date}T02:00:00Z`));
       try {
-        await sendTelegramMessage(["📄 Statement delivery reminder", "", `Deadline: ${humanDate} at 9:00 AM Cambodia time`,
+        await sendTelegramMessage(["📄 Statement delivery reminder", "", `Deadline: ${humanDate} at 10:00 AM Cambodia time`,
           `Reminder: ${reminder.hoursBefore === 72 ? "3 days" : "10 hours"} before the deadline.`].join("\n"));
         await updateData((data) => {
           const record = data.settings.statementDeliveryReminders?.find((item) => item.key === key);
@@ -1668,7 +1668,7 @@ async function api(req, res, url, role = "admin") {
       reminders,
       configured: Boolean(getTelegramConfig()),
       timeZone: "Asia/Phnom_Penh",
-      deadlineTime: "09:00",
+      deadlineTime: "10:00",
       reminderHours: [72, 10]
     });
   }
@@ -2580,6 +2580,13 @@ async function api(req, res, url, role = "admin") {
     const year = Number(query.year);
     if (!Number.isInteger(year) || year < 2026 || year > 2100) throw new Error("Please select a valid deadline year.");
     const schedule = expandStatementDeadlineSchedule(data.settings.statementDeliveryDeadlines || {}, year, year);
+    if (query.format === "pdf") {
+      res.writeHead(200, {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="statement-deadlines-${year}.pdf"`
+      });
+      return res.end(statementDeadlinePdf(schedule, year));
+    }
     const buffer = await statementDeadlineWorkbook(schedule, year);
     res.writeHead(200, {
       "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
