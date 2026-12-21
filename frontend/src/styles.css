@@ -109,6 +109,16 @@ html {
     max(1.5rem, var(--safe-bottom)) max(1rem, var(--safe-left));
   overflow-x: hidden;
   background: #0f172a;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.login-background {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 34vh;
 }
 
 .login-content {
@@ -143,6 +153,12 @@ html {
 }
 
 @media (min-width: 64rem) {
+  .login-background {
+    inset: 0 auto 0 0;
+    width: 50vw;
+    height: auto;
+  }
+
   .login-content {
     position: absolute;
     top: 50%;

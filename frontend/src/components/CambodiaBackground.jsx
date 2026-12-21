@@ -96,13 +96,13 @@ export default function CambodiaBackground({ intensity = 1 }) {
 
     function build() {
       pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
-      width = window.innerWidth;
-      height = window.innerHeight;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
       canvas.width = width * pixelRatio;
       canvas.height = height * pixelRatio;
-      scale = Math.min(width * 0.9 / 5.25, height * 0.67 / 4.35);
+      scale = Math.min(width * 0.9 / 5.25, height * (width < 900 ? 0.62 : 0.67) / 4.35);
       offsetX = (width - 5.25 * scale) / 2;
-      offsetY = (height - 4.35 * scale) / 2 + height * 0.115;
+      offsetY = (height - 4.35 * scale) / 2 + height * (width < 900 ? 0.08 : 0.115);
 
       const map = new Path2D();
       for (const ring of MAP) {
@@ -245,7 +245,7 @@ export default function CambodiaBackground({ intensity = 1 }) {
     };
   }, [intensity]);
 
-  return <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#07111f]">
+  return <div aria-hidden="true" className="login-background pointer-events-none z-0 overflow-hidden bg-[#07111f]">
     <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
     <div className="absolute left-1/2 top-[max(1.5vh,env(safe-area-inset-top))] flex -translate-x-1/2 flex-col items-center">
       <svg className="h-[clamp(46px,10vh,90px)] w-auto drop-shadow-[0_0_10px_#ffb84d55]" viewBox="0 0 128 66" fill="none">
