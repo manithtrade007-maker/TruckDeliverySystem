@@ -12,14 +12,13 @@ const prettyDate = (date) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/
 const yearsFromSchedule = (deadlines) => [...new Set(Object.keys(deadlines || {}).map((month) => Number(month.slice(0, 4))))].sort((a, b) => b - a);
 
 export function StatementDeliveryPage() {
-  const { flash, isAdmin, isOwner, setData } = useApp();
+  const { flash, isAdmin, setData } = useApp();
   const [year, setYear] = useState(new Date().getFullYear());
   const [deadlines, setDeadlines] = useState({});
   const [overrides, setOverrides] = useState({});
   const [reminders, setReminders] = useState([]);
   const [configured, setConfigured] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [testingTelegram, setTestingTelegram] = useState(false);
   const years = useMemo(() => [...new Set([...yearsFromSchedule(deadlines), ...Array.from({ length: 7 }, (_, index) => new Date().getFullYear() - 1 + index), year])].sort((a, b) => b - a), [deadlines, year]);
   useEffect(() => {
     api("/api/statement-delivery").then((result) => {
@@ -48,14 +47,6 @@ export function StatementDeliveryPage() {
     } catch (error) { flash(error.message, "error"); }
     finally { setSaving(false); }
   }
-  async function sendTelegramTest() {
-    setTestingTelegram(true);
-    try {
-      await api("/api/statement-delivery/test-telegram", { method: "POST", body: "{}" });
-      flash("Test message sent to the configured Telegram chat. Check Telegram.");
-    } catch (error) { flash(error.message, "error"); }
-    finally { setTestingTelegram(false); }
-  }
   function setMonthDate(month, date) {
     setDeadlines((current) => ({ ...current, [month]: date }));
   }
@@ -81,12 +72,6 @@ export function StatementDeliveryPage() {
           <button type="button" onClick={() => downloadFile(`/api/export/statement-deadlines?year=${year}&format=pdf`).catch((error) => flash(error.message, "error"))} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-teal-300 hover:text-teal-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-100">
             Download PDF
           </button>
-          <button type="button" onClick={() => downloadFile(`/api/export/statement-deadlines?year=${year}&format=xls`).catch((error) => flash(error.message, "error"))} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-black text-slate-700 shadow-sm transition hover:border-teal-300 hover:text-teal-800 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-teal-100">
-            Download Excel
-          </button>
-          {isOwner && <button type="button" onClick={sendTelegramTest} disabled={!configured || testingTelegram} title={configured ? "Send a one-time test message to the configured Telegram chat" : "Telegram is not configured on this server"} className="group inline-flex min-h-10 items-center justify-center gap-1.5 rounded-xl border border-sky-200 bg-gradient-to-b from-white to-sky-50 px-3 py-2 text-xs font-black text-sky-800 shadow-sm shadow-sky-900/5 transition hover:-translate-y-0.5 hover:border-sky-400 hover:from-sky-50 hover:to-sky-100 hover:shadow-md focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-sky-100 active:translate-y-0 disabled:translate-y-0 disabled:cursor-not-allowed disabled:opacity-50">
-            {testingTelegram ? <><svg className="animate-spin" width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity=".3" strokeWidth="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round"/></svg>Sending…</> : <>Send test message<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7Z"/></svg></>}
-          </button>}
         </div>
       </div>
       {next && <div className="mt-5 rounded-2xl border border-teal-200 bg-teal-50 p-4">
