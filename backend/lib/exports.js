@@ -65,7 +65,8 @@ export function statementDeadlinePdf(deadlines, year) {
       month: new Date(`${month}-01T12:00:00`).toLocaleString("en", { month: "long", year: "numeric", timeZone: "Asia/Phnom_Penh" }),
       deadline: date ? new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Phnom_Penh", day: "2-digit", month: "2-digit", year: "2-digit" }).format(dateValue) : "Not scheduled",
       weekday: date ? new Intl.DateTimeFormat("en", { timeZone: "Asia/Phnom_Penh", weekday: "long" }).format(dateValue) : "",
-      time: date ? "10:00 AM Cambodia time" : ""
+      time: date ? "10:00 AM Cambodia time" : "",
+      _highlighted: date ? [0, 6].includes(new Date(`${date}T12:00:00+07:00`).getUTCDay()) : false
     };
   });
   return tablePdf({
