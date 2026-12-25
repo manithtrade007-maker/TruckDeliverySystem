@@ -8,6 +8,7 @@ import { fixedGarageFee } from "../../backend/lib/garage-fees.js";
 import { findEffectivePrice } from "../../backend/lib/calc.js";
 import { getWarehouseProvinceId } from "../../shared/provinces.js";
 import { LoginPage } from "./components/LoginPage.jsx";
+import FreightMoodBackground from "./components/FreightMoodBackground.jsx";
 import { AppCtx } from "./AppContext.js";
 import { ComparePayPage } from "./pages/ComparePayPage.jsx";
 import { PaymentsPage } from "./pages/PaymentsPage.jsx";
@@ -1628,6 +1629,7 @@ function App() {
   return (
     <AppCtx.Provider value={ctxValue}>
     <div className="app-shell min-h-screen text-slate-900">
+      <FreightMoodBackground />
       <header className="app-header sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 shadow-sm shadow-slate-900/5 backdrop-blur">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-3">
