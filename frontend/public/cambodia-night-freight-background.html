@@ -1,0 +1,271 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cambodia night freight</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Moul&family=Noto+Sans+Khmer:wght@700&display=swap">
+<meta name="claude:search" content="Animated background of Cambodia at night, with glowing truck trails moving from Phnom Penh along highway corridors to the provinces. Point at or tap a destination to light up its route. A logistics route map for a hero or login screen, with an animated NM LOGISTIC title.">
+<style>html,body{margin:0;height:100%;background:#07111f}canvas{display:block;width:100%;height:100%;touch-action:manipulation}</style></head><body>
+<canvas aria-label="Animated map of truck routes from Phnom Penh across Cambodia"></canvas>
+<svg class="logo" viewBox="0 0 128 66" role="img" aria-label="NM Logistic truck logo">
+<g class="speed" stroke="#50e6d2" stroke-width="4" stroke-linecap="round"><path d="M4 16H20M9 27H20M2 38H20"/></g>
+<path fill="#ffb84d" d="M31 6H86Q90 6 90 10V46H24Z"/>
+<text x="58" y="37" text-anchor="middle" font-family="'Arial Black',system-ui,sans-serif" font-weight="900" font-style="italic" font-size="29" fill="#07111f">NM</text>
+<path fill="#eaf6f8" d="M94 18H108Q111 18 113 21L123 35V46H94Z"/>
+<path fill="#07111f" d="M99 23H108L115 33H99Z"/>
+<g fill="#07111f" stroke="#eaf6f8" stroke-width="3.5"><circle cx="39" cy="48" r="8"/><circle cx="75" cy="48" r="8"/><circle cx="109" cy="48" r="8"/></g>
+<path d="M8 62Q64 56 124 62" fill="none" stroke="#50e6d2" stroke-width="2.5" stroke-linecap="round"/></svg>
+<h1 aria-label="NM LOGISTIC"></h1>
+<style>.logo{position:fixed;top:calc(env(safe-area-inset-top,0px) + 1.5vh);left:50%;transform:translateX(-50%);height:clamp(46px,10vh,90px);pointer-events:none;filter:drop-shadow(0 0 10px #ffb84d55)}
+.speed{animation:speed .8s ease-in-out infinite alternate}
+@keyframes speed{to{transform:translateX(5px);opacity:.35}}
+@media (prefers-reduced-motion:reduce){.speed{animation:none}}</style>
+<style>h1{position:fixed;top:calc(env(safe-area-inset-top,0px) + 2vh + clamp(46px,10vh,90px));left:0;right:0;margin:0;text-align:center;white-space:nowrap;pointer-events:none;font:italic 800 clamp(24px,5.5vw,48px)/1.1 'Arial Narrow',system-ui,sans-serif;letter-spacing:.08em}
+h1 span{display:inline-block;color:#eaf6f8;white-space:pre;text-shadow:0 0 18px #2f8f9d;animation:in .7s cubic-bezier(.2,.8,.2,1) both,shine 5s ease-in-out infinite}
+@keyframes in{from{opacity:0;transform:translateX(-1.2em) skewX(-20deg)}}
+@keyframes shine{0%,30%,100%{color:#eaf6f8}15%{color:#ffb84d;text-shadow:0 0 24px #ffb84d}}
+@media (prefers-reduced-motion:reduce){h1 span{animation:none}}</style>
+<form class="card" id="lf" novalidate>
+<button type="button" class="lang" id="lg"></button>
+<div class="badge"><svg class="sa" viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="41" rx="15" ry="13" fill="#ffd7b5"/><path d="M16 42Q17 63 32 63Q47 63 48 42Q42 52 32 51Q22 52 16 42Z" fill="#fff"/><ellipse cx="26.5" cy="47" rx="6.5" ry="3.8" fill="#fff"/><ellipse cx="37.5" cy="47" rx="6.5" ry="3.8" fill="#fff"/><circle cx="32" cy="43" r="2.6" fill="#f08c78"/><circle class="eye2" cx="26" cy="38" r="1.9" fill="#1b2a3a"/><circle class="eye2" cx="38" cy="38" r="1.9" fill="#1b2a3a"/><circle cx="22" cy="43" r="3" fill="#ff8f9a" opacity=".55"/><circle cx="42" cy="43" r="3" fill="#ff8f9a" opacity=".55"/><path d="M11 31C11 12 25 5 38 8C47 10 53 16 54 24L54 31Z" fill="#e63946"/><rect x="8" y="28" width="48" height="9" rx="4.5" fill="#fff"/><circle class="pom" cx="54" cy="24" r="5.5" fill="#fff"/><path class="tw" d="M6 8l1.3 3.2 3.2 1.3-3.2 1.3L6 17 4.7 13.8 1.5 12.5l3.2-1.3z" fill="#ffd24d"/><path class="tw" style="animation-delay:.7s" d="M58 40l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#ffd24d"/></svg><span class="ho">Ho ho ho!</span><svg class="tr" viewBox="0 0 32 20"><path fill="currentColor" d="M1 2h18v12H1z"/><path fill="currentColor" opacity=".65" d="M21 5h6l4 4v5H21z"/><circle cx="8" cy="16" r="3" fill="#07111f" stroke="currentColor" stroke-width="2"/><circle cx="25" cy="16" r="3" fill="#07111f" stroke="currentColor" stroke-width="2"/></svg></div>
+<h2 id="hi"></h2><p class="sub" id="sb"></p>
+<label><span id="lu"></span><div class="fld"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/></svg><input id="u" autocomplete="username"></div></label>
+<label><span id="lp"></span><div class="fld"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg><input id="p" type="password" autocomplete="current-password"><button type="button" class="eye" id="eye" aria-label="Show password">👁</button></div></label>
+<div class="caps" id="caps"></div><div class="err" id="er" role="alert"></div>
+<button class="go" id="go"><span id="gl"></span><i class="rig"></i></button>
+<div id="st" hidden></div></form>
+<div class="tag"><p>Every province, one road</p><i></i></div>
+<style>.tag{position:fixed;top:calc(env(safe-area-inset-top,0px) + 2vh + clamp(46px,10vh,90px) + clamp(24px,5.5vw,48px)*1.15);left:50%;transform:translateX(-50%);pointer-events:none;white-space:nowrap}
+.tag p{margin:0;padding:2px 4px 8px;font:600 clamp(14px,2.4vw,22px)/1.3 system-ui,sans-serif;color:var(--acc,#ffd98a);letter-spacing:.04em;animation:wipe 4.5s linear infinite}
+.tag::after{content:"";display:block;height:2px;background:repeating-linear-gradient(90deg,#6fb9c0 0 12px,transparent 12px 20px);animation:road .5s linear infinite}
+.tag i{position:absolute;bottom:2px;width:18px;height:10px;margin-left:-9px;border-radius:2px;background:linear-gradient(90deg,#e8eef2 68%,transparent 68% 74%,#ffb84d 74%);animation:ride 4.5s linear infinite}
+@keyframes wipe{0%{clip-path:inset(0 100% 0 0)}30%,88%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+@keyframes ride{0%{left:0;opacity:1}30%{left:100%;opacity:1}34%,100%{left:100%;opacity:0}}
+@keyframes road{to{background-position:-20px 0}}
+#deco{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;mix-blend-mode:screen}
+.gold{background:linear-gradient(100deg,#8a5a12 20%,#ffe28a 40%,#fff6cf 50%,#ffd24d 60%,#8a5a12 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gl 4s linear infinite}
+@keyframes gl{to{background-position:-250% 0}}
+.ny{opacity:.36}.ny small{display:block;font:800 clamp(16px,3.4vw,38px)/1 system-ui,sans-serif;letter-spacing:.5em;margin-bottom:.2em}.ny b{display:block;font:900 italic clamp(110px,26vw,300px)/.9 'Arial Black',system-ui,sans-serif}
+.kh{opacity:.32;font:clamp(40px,9vw,110px)/1.3 Moul,'Noto Sans Khmer','Khmer OS',serif}
+.angkor{position:absolute;left:50%;bottom:7vh;transform:translateX(-50%);width:min(74vw,640px);opacity:.3;filter:drop-shadow(0 0 14px #ffd24d)}
+@media (prefers-reduced-motion:reduce){.gold{animation:none}}
+:root{--cx:50%}h1{left:calc(var(--cx) - 50vw);right:auto;width:100vw}.logo,.tag{left:var(--cx)}
+.card{position:fixed;z-index:5;right:4vw;left:auto;top:50%;transform:translateY(-50%);width:min(390px,40vw);box-sizing:border-box;padding:28px;border-radius:22px;background:#0d1f31d9;backdrop-filter:blur(10px);border:1px solid color-mix(in srgb,var(--edge,#4f9ea3) 50%,transparent);box-shadow:0 0 44px color-mix(in srgb,var(--glow,#2f8f9d) 28%,transparent),0 20px 50px #0008;font-family:system-ui,'Noto Sans Khmer',sans-serif;color:#e6f1f5}
+@media(max-width:719px){.card{left:50%;right:auto;width:min(390px,90vw);top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%)}canvas{opacity:.55}}
+.card h2{margin:0;padding-right:60px;font:800 24px/1.25 system-ui,'Noto Sans Khmer',sans-serif;color:#fff}.sub{margin:4px 0 18px;color:#9fb8c4;font-size:14px}
+.card label{display:block;margin-bottom:14px;font:700 11px/1 system-ui,'Noto Sans Khmer',sans-serif;letter-spacing:.08em;color:#b9ced8;text-transform:uppercase}.fld{position:relative;margin-top:7px}
+.fld svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:17px;height:17px;stroke:#7fa6b5;fill:none;stroke-width:2}
+.card input{width:100%;box-sizing:border-box;padding:14px 44px 14px 42px;border-radius:14px;border:1px solid #ffffff18;background:#07111f;color:#fff;font:500 15px system-ui,'Noto Sans Khmer',sans-serif;outline:none}
+.card input:focus{border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 25%,transparent)}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;color:#9fb8c4;font-size:16px;padding:8px;cursor:pointer}
+.caps,.err{font-size:13px;margin:-4px 0 10px}.caps{color:#ffd24d}.err{color:#ff8a8a}
+.go{width:100%;position:relative;overflow:hidden;padding:15px;border:0;border-radius:14px;background:rgb(var(--btn,255,184,77));color:#07111f;font:800 16px system-ui,'Noto Sans Khmer',sans-serif;cursor:pointer;transition:background .3s}
+.go.busy #gl{opacity:.4}.rig{position:absolute;left:-40px;top:50%;margin-top:-6px;width:26px;height:12px;border-radius:3px;background:linear-gradient(90deg,#07111f 70%,transparent 70% 76%,#07111f 76%);display:none}
+.go.busy .rig{display:block;animation:drv 1s linear infinite}@keyframes drv{to{left:calc(100% + 10px)}}.go.done{background:#3ddc97}
+.shake{animation:sh .4s}@keyframes sh{20%,60%{translate:-8px 0}40%,80%{translate:8px 0}}
+.strip{margin-top:16px;padding-top:14px;border-top:1px solid #ffffff14;font-size:12px;color:#8fb0be;text-align:center}
+.lang{position:absolute;top:16px;right:16px;border:1px solid #ffffff22;background:none;color:#cfe3ea;border-radius:99px;padding:4px 10px;font:700 12px system-ui,'Noto Sans Khmer',sans-serif;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.go.busy .rig,.shake{animation:none}}
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+.card{padding:34px 32px 30px;overflow:hidden;border-radius:24px;background:linear-gradient(160deg,#10263bdd,#091828e6);animation:cardIn .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes cardIn{from{opacity:0;translate:70px 0;scale:.96}}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:conic-gradient(from var(--a),transparent 0 62%,var(--acc) 82%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);animation:spin 6s linear infinite}
+@keyframes spin{to{--a:360deg}}
+.card::after{content:"";position:absolute;width:240px;height:240px;right:-80px;top:-100px;border-radius:50%;background:radial-gradient(color-mix(in srgb,var(--acc) 32%,transparent),transparent 70%);pointer-events:none;animation:pulse 5s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45;scale:1.15}}
+.card>*{position:relative;z-index:1;animation:up .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*.07s + .35s)}
+.card>:nth-child(2){--i:1}.card>:nth-child(3){--i:2}.card>:nth-child(4){--i:3}.card>:nth-child(5){--i:4}.card>:nth-child(6){--i:5}.card>:nth-child(7){--i:6}.card>:nth-child(8){--i:6}.card>:nth-child(9){--i:7}
+.card>.lang{position:absolute}
+@keyframes up{from{opacity:0;translate:0 18px}}
+.badge{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin-bottom:16px;color:var(--acc);background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 30%,transparent),#ffffff0d);border:1px solid #ffffff22;box-shadow:0 0 26px color-mix(in srgb,var(--acc) 32%,transparent)}
+.badge svg{width:32px;height:20px;animation:bob 2.4s ease-in-out infinite}@keyframes bob{50%{translate:0 -2px}}
+.card h2{font-size:27px;background:linear-gradient(90deg,#fff 20%,var(--acc) 50%,#fff 80%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:up .6s cubic-bezier(.2,.8,.2,1) .56s both,gl2 6s linear infinite}
+@keyframes gl2{to{background-position:-220% 0}}
+.card input{background:#07111fcc;border:1px solid #ffffff1a;border-radius:15px;padding-top:15px;padding-bottom:15px;transition:border-color .2s,box-shadow .2s,background .2s}
+.card input:hover{border-color:#ffffff33}.fld:focus-within svg{stroke:var(--acc)}
+.go{border-radius:15px;padding:16px;background:linear-gradient(135deg,rgb(var(--btn,255,184,77)),color-mix(in srgb,rgb(var(--btn,255,184,77)) 65%,#fff));transition:translate .2s,box-shadow .2s,scale .1s,background .3s}
+.go::before{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#fff8 50%,transparent 70%);translate:-120% 0;animation:btnshine 3.5s ease-in-out infinite 1.6s}
+@keyframes btnshine{0%,55%{translate:-120% 0}100%{translate:120% 0}}
+.go:hover{translate:0 -2px;box-shadow:0 12px 28px color-mix(in srgb,rgb(var(--btn,255,184,77)) 42%,transparent)}.go:active{scale:.98}
+#gl{position:relative;z-index:1}.rig{z-index:2}
+@media (prefers-reduced-motion:reduce){.card,.card>*,.card::before,.card::after,.card h2,.badge svg,.go::before{animation:none!important}}
+#sb{display:none}
+.card h2{text-align:center;padding-right:0;margin-top:2px}
+.badge{margin:0 auto 12px;position:relative}
+.badge .sa,.ho{display:none}
+.xmas .badge .tr{display:none}.xmas .badge .sa,.xmas .ho{display:block}
+.xmas .badge{width:84px;height:84px;border-radius:50%;background:radial-gradient(circle,#e6394640,transparent 70%);border:0;box-shadow:none}
+.badge .sa{width:72px;height:72px;overflow:visible;transform-origin:50% 90%;animation:nod 3s ease-in-out infinite}
+@keyframes nod{0%,100%{rotate:-5deg}50%{rotate:5deg}}
+.sa .eye2{transform-box:fill-box;transform-origin:center;animation:blink 4s infinite}
+@keyframes blink{0%,93%,100%{scale:1}96%{scale:1 .1}}
+.sa .pom{animation:pm 1.6s ease-in-out infinite}@keyframes pm{50%{translate:2px 3px}}
+.sa .tw{transform-box:fill-box;transform-origin:center;animation:tw 1.8s ease-in-out infinite}@keyframes tw{50%{scale:.3;opacity:.3}}
+.ho{position:absolute;left:calc(100% + 4px);top:-2px;white-space:nowrap;font:800 13px system-ui,sans-serif;color:#fff;background:#e63946;padding:5px 10px;border-radius:14px 14px 14px 3px;opacity:0;animation:ho 5s ease-in-out infinite 2s}
+@keyframes ho{0%,60%,100%{opacity:0;scale:.6}70%,90%{opacity:1;scale:1}}
+.xmas .rig{width:36px;height:22px;margin-top:-11px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 22'%3E%3Cpath d='M3 10h24q5 0 5-5v8q0 6-8 6H7q-4 0-4-9z' fill='%23d62828'/%3E%3Cpath d='M1 20h28q4 0 4-5' stroke='%23ffd24d' stroke-width='2' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='12' cy='7' r='4' fill='%23ffd7b5'/%3E%3Cpath d='M8 6q4-7 9-1z' fill='%23e63946'/%3E%3Ccircle cx='17' cy='4' r='1.6' fill='%23fff'/%3E%3Cpath d='M9 9q3 5 6 0z' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat}
+@media (prefers-reduced-motion:reduce){.badge .sa,.sa .eye2,.sa .pom,.sa .tw,.ho{animation:none!important}}
+.card h2{margin-bottom:28px}
+.fxbtn{position:fixed;right:calc(env(safe-area-inset-right,0px) + 14px);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:34px;height:34px;border-radius:50%;border:1px solid #ffffff22;background:#0c2033aa;color:#fff;font-size:15px;cursor:pointer;opacity:.4;transition:opacity .2s}.fxbtn:hover{opacity:1}.fxbtn.off{filter:grayscale(1);opacity:.25}
+.mood{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 1.2vh);display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:94vw;opacity:.55;transition:opacity .2s}.mood:hover{opacity:1}
+.mood button{font:600 11px system-ui,sans-serif;color:#cfe3ea;background:#0c2033cc;border:1px solid #4f9ea355;border-radius:99px;padding:5px 10px;cursor:pointer}.mood .on{background:var(--acc,#ffd98a);color:#07111f;border-color:transparent}
+@media (prefers-reduced-motion:reduce){.tag p,.tag::after{animation:none}.tag i{display:none}}</style>
+<script>
+let LINES=["Every province, one road"],li=0;
+document.querySelector(".tag p").addEventListener("animationiteration",e=>{e.target.textContent=LINES[++li%LINES.length]});
+[..."NM LOGISTIC"].forEach((ch,i)=>{const s=document.createElement("span");s.textContent=ch;s.setAttribute("aria-hidden","true");s.style.animationDelay=`${i*.07}s,${1.2+i*.12}s`;document.querySelector("h1").append(s)});
+const MAP=[[[107.52,14.7],[107.53,14.68],[107.53,14.65],[107.5,14.6],[107.5,14.59],[107.51,14.56],[107.51,14.54],[107.5,14.53],[107.48,14.51],[107.48,14.5],[107.48,14.49],[107.48,14.48],[107.47,14.45],[107.46,14.43],[107.44,14.42],[107.42,14.42],[107.41,14.43],[107.39,14.43],[107.39,14.42],[107.38,14.41],[107.38,14.4],[107.36,14.36],[107.35,14.34],[107.35,14.32],[107.35,14.31],[107.36,14.29],[107.36,14.28],[107.36,14.27],[107.36,14.24],[107.33,14.14],[107.32,14.12],[107.32,14.11],[107.33,14.1],[107.34,14.08],[107.35,14.06],[107.34,14.04],[107.34,14.02],[107.35,14],[107.37,14],[107.41,14],[107.42,13.99],[107.43,13.98],[107.43,13.97],[107.43,13.96],[107.44,13.93],[107.44,13.92],[107.45,13.91],[107.44,13.9],[107.44,13.89],[107.43,13.87],[107.44,13.84],[107.44,13.83],[107.44,13.81],[107.44,13.8],[107.44,13.78],[107.46,13.76],[107.47,13.75],[107.47,13.74],[107.5,13.72],[107.51,13.69],[107.6,13.53],[107.6,13.5],[107.61,13.4],[107.61,13.37],[107.57,13.29],[107.56,13.26],[107.46,13.02],[107.46,13.01],[107.48,13],[107.48,12.99],[107.48,12.98],[107.47,12.97],[107.47,12.96],[107.47,12.95],[107.47,12.94],[107.48,12.92],[107.48,12.89],[107.49,12.87],[107.5,12.86],[107.52,12.83],[107.53,12.8],[107.54,12.77],[107.54,12.75],[107.54,12.72],[107.56,12.61],[107.57,12.57],[107.56,12.54],[107.56,12.53],[107.55,12.52],[107.55,12.51],[107.56,12.5],[107.56,12.47],[107.53,12.39],[107.52,12.37],[107.51,12.34],[107.5,12.33],[107.47,12.32],[107.45,12.3],[107.42,12.25],[107.39,12.25],[107.37,12.27],[107.34,12.32],[107.32,12.33],[107.28,12.33],[107.23,12.31],[107.21,12.31],[107.15,12.28],[107.12,12.25],[107.12,12.23],[107.1,12.22],[107.08,12.2],[107.05,12.17],[106.98,12.1],[106.95,12.08],[106.92,12.07],[106.88,12.06],[106.8,12.07],[106.79,12.07],[106.77,12.07],[106.75,12.05],[106.73,12.03],[106.72,12],[106.7,11.97],[106.68,11.97],[106.63,11.98],[106.64,11.96],[106.55,11.97],[106.51,11.97],[106.47,11.95],[106.46,11.95],[106.45,11.96],[106.45,11.97],[106.44,11.97],[106.43,11.98],[106.42,11.98],[106.39,11.97],[106.4,11.94],[106.43,11.89],[106.44,11.86],[106.42,11.84],[106.42,11.83],[106.42,11.81],[106.42,11.8],[106.41,11.79],[106.4,11.78],[106.4,11.76],[106.4,11.75],[106.43,11.7],[106.43,11.68],[106.43,11.66],[106.41,11.66],[106.4,11.67],[106.38,11.68],[106.36,11.69],[106.35,11.69],[106.34,11.69],[106.29,11.68],[106.27,11.68],[106.26,11.68],[106.25,11.71],[106.24,11.71],[106.22,11.72],[106.16,11.75],[106.11,11.75],[106.06,11.76],[106.02,11.77],[105.99,11.75],[105.99,11.73],[105.99,11.72],[105.98,11.71],[105.95,11.68],[105.95,11.66],[105.93,11.64],[105.9,11.64],[105.86,11.66],[105.84,11.66],[105.82,11.64],[105.8,11.62],[105.79,11.61],[105.79,11.59],[105.79,11.58],[105.8,11.57],[105.81,11.56],[105.84,11.56],[105.85,11.55],[105.86,11.54],[105.86,11.52],[105.86,11.5],[105.87,11.44],[105.88,11.43],[105.87,11.41],[105.86,11.38],[105.84,11.3],[105.84,11.29],[105.86,11.28],[105.88,11.28],[105.89,11.27],[105.89,11.25],[105.9,11.22],[105.92,11.2],[105.97,11.19],[105.99,11.18],[106.01,11.14],[106.03,11.12],[106.06,11.09],[106.08,11.08],[106.09,11.06],[106.1,11.08],[106.11,11.09],[106.13,11.08],[106.15,11.07],[106.16,11.05],[106.18,11],[106.19,10.98],[106.18,10.97],[106.17,10.97],[106.15,10.97],[106.13,10.97],[106.12,10.96],[106.12,10.95],[106.12,10.93],[106.13,10.91],[106.15,10.86],[106.18,10.77],[106.16,10.79],[106.13,10.79],[106.07,10.8],[106.04,10.81],[106.02,10.82],[105.99,10.84],[105.97,10.86],[105.97,10.87],[105.93,10.9],[105.93,10.88],[105.92,10.86],[105.91,10.84],[105.9,10.83],[105.88,10.83],[105.86,10.84],[105.85,10.85],[105.84,10.87],[105.83,10.9],[105.82,10.92],[105.79,10.97],[105.77,11],[105.75,11.02],[105.73,11.02],[105.7,11.01],[105.67,11],[105.66,10.98],[105.63,10.97],[105.62,10.97],[105.52,10.95],[105.47,10.94],[105.46,10.94],[105.44,10.95],[105.41,10.96],[105.4,10.95],[105.36,10.91],[105.33,10.85],[105.32,10.84],[105.3,10.84],[105.27,10.87],[105.25,10.88],[105.21,10.89],[105.11,10.91],[105.1,10.91],[105.09,10.93],[105.08,10.94],[105.08,10.95],[105.05,10.94],[105.04,10.93],[105.04,10.92],[105.03,10.91],[105.02,10.9],[105.01,10.88],[105.01,10.85],[105.03,10.81],[105.07,10.75],[105.07,10.71],[105.04,10.69],[104.94,10.64],[104.93,10.63],[104.92,10.62],[104.88,10.56],[104.85,10.53],[104.82,10.52],[104.77,10.52],[104.72,10.52],[104.7,10.52],[104.63,10.53],[104.58,10.53],[104.57,10.53],[104.55,10.52],[104.54,10.5],[104.54,10.49],[104.49,10.43],[104.48,10.42],[104.47,10.42],[104.45,10.42],[104.45,10.43],[104.43,10.45],[104.42,10.45],[104.41,10.45],[104.37,10.48],[104.36,10.49],[104.33,10.49],[104.32,10.48],[104.31,10.48],[104.3,10.48],[104.29,10.5],[104.29,10.54],[104.27,10.55],[104.26,10.57],[104.25,10.57],[104.24,10.57],[104.24,10.56],[104.23,10.56],[104.22,10.57],[104.21,10.55],[104.18,10.55],[104.13,10.56],[104.11,10.56],[104.09,10.55],[104.07,10.56],[103.97,10.58],[103.96,10.58],[103.95,10.59],[103.92,10.61],[103.92,10.62],[103.9,10.66],[103.89,10.66],[103.88,10.66],[103.87,10.66],[103.87,10.67],[103.87,10.68],[103.87,10.69],[103.87,10.7],[103.86,10.68],[103.86,10.66],[103.87,10.62],[103.86,10.6],[103.86,10.59],[103.83,10.56],[103.82,10.54],[103.81,10.54],[103.79,10.54],[103.77,10.54],[103.75,10.54],[103.74,10.55],[103.74,10.56],[103.73,10.56],[103.71,10.56],[103.7,10.56],[103.72,10.54],[103.74,10.53],[103.75,10.51],[103.73,10.5],[103.69,10.5],[103.65,10.5],[103.64,10.5],[103.63,10.5],[103.62,10.52],[103.61,10.53],[103.61,10.54],[103.61,10.55],[103.61,10.56],[103.6,10.56],[103.59,10.55],[103.58,10.55],[103.57,10.56],[103.56,10.56],[103.55,10.59],[103.54,10.6],[103.52,10.61],[103.51,10.6],[103.5,10.62],[103.51,10.64],[103.52,10.65],[103.53,10.65],[103.54,10.67],[103.55,10.69],[103.55,10.7],[103.57,10.73],[103.61,10.74],[103.68,10.74],[103.69,10.74],[103.69,10.75],[103.68,10.75],[103.67,10.76],[103.68,10.8],[103.68,10.81],[103.69,10.82],[103.7,10.82],[103.71,10.83],[103.72,10.84],[103.73,10.86],[103.72,10.9],[103.71,10.93],[103.68,10.98],[103.66,11.03],[103.68,11.06],[103.65,11.08],[103.61,11.09],[103.6,11.09],[103.6,11.1],[103.58,11.13],[103.56,11.15],[103.53,11.16],[103.5,11.17],[103.51,11.16],[103.5,11.14],[103.49,11.14],[103.48,11.15],[103.47,11.15],[103.47,11.13],[103.47,11.12],[103.45,11.09],[103.47,11.1],[103.47,11.09],[103.46,11.07],[103.44,11.03],[103.43,11.01],[103.43,10.98],[103.42,10.96],[103.41,10.95],[103.42,10.94],[103.42,10.92],[103.42,10.91],[103.42,10.89],[103.4,10.89],[103.39,10.88],[103.37,10.89],[103.37,10.88],[103.36,10.88],[103.35,10.87],[103.34,10.9],[103.32,10.91],[103.3,10.92],[103.28,10.93],[103.24,10.91],[103.22,10.89],[103.22,10.88],[103.21,10.88],[103.2,10.88],[103.19,10.87],[103.18,10.86],[103.16,10.87],[103.14,10.88],[103.13,10.88],[103.14,10.9],[103.11,10.92],[103.1,10.93],[103.1,10.95],[103.11,10.97],[103.11,11],[103.1,11.05],[103.1,11.08],[103.1,11.09],[103.11,11.1],[103.12,11.11],[103.12,11.13],[103.12,11.15],[103.11,11.16],[103.1,11.19],[103.1,11.2],[103.09,11.21],[103.09,11.22],[103.08,11.22],[103.06,11.22],[103.06,11.23],[103.07,11.24],[103.08,11.24],[103.07,11.25],[103.07,11.26],[103.08,11.27],[103.11,11.3],[103.14,11.32],[103.15,11.3],[103.15,11.32],[103.14,11.34],[103.14,11.36],[103.12,11.35],[103.11,11.34],[103.1,11.36],[103.1,11.37],[103.1,11.38],[103.09,11.4],[103.09,11.41],[103.07,11.43],[103.06,11.45],[103.07,11.44],[103.08,11.44],[103.08,11.43],[103.09,11.43],[103.09,11.44],[103.1,11.45],[103.11,11.46],[103.13,11.46],[103.14,11.45],[103.16,11.43],[103.18,11.43],[103.14,11.48],[103.13,11.49],[103.14,11.5],[103.14,11.51],[103.13,11.51],[103.13,11.5],[103.12,11.49],[103.13,11.49],[103.13,11.48],[103.12,11.47],[103.11,11.47],[103.1,11.47],[103.09,11.49],[103.06,11.5],[103.06,11.53],[103.06,11.55],[103.06,11.57],[103.05,11.56],[103.05,11.58],[103.06,11.59],[103.05,11.59],[103.04,11.59],[103.04,11.6],[103.04,11.57],[103.03,11.55],[103.03,11.54],[103.02,11.54],[103.01,11.55],[103,11.54],[102.98,11.54],[102.97,11.53],[102.96,11.56],[102.97,11.57],[102.98,11.56],[103,11.55],[103,11.56],[102.99,11.57],[102.98,11.58],[102.98,11.62],[103,11.64],[103.01,11.63],[103.02,11.62],[103.04,11.62],[103.04,11.63],[103.03,11.63],[103.02,11.63],[103.01,11.64],[103.01,11.65],[103.02,11.65],[103.02,11.66],[103.01,11.66],[103,11.65],[103,11.66],[102.99,11.67],[102.98,11.67],[102.98,11.65],[102.97,11.66],[102.97,11.64],[102.97,11.67],[102.98,11.69],[102.99,11.7],[103,11.71],[103.01,11.72],[103.02,11.72],[103.03,11.72],[103.04,11.71],[103.05,11.71],[103.07,11.71],[103.08,11.72],[103.09,11.73],[103.08,11.73],[103.07,11.72],[103.06,11.72],[103.04,11.72],[103.03,11.73],[103.02,11.73],[102.98,11.71],[102.98,11.72],[102.97,11.73],[102.96,11.75],[102.96,11.76],[102.96,11.77],[102.93,11.78],[102.9,11.83],[102.89,11.83],[102.91,11.8],[102.96,11.75],[102.97,11.71],[102.97,11.7],[102.96,11.67],[102.96,11.65],[102.97,11.61],[102.96,11.59],[102.96,11.57],[102.95,11.58],[102.94,11.6],[102.94,11.61],[102.94,11.62],[102.92,11.64],[102.91,11.65],[102.93,11.67],[102.93,11.73],[102.91,11.76],[102.88,11.81],[102.84,11.87],[102.8,11.95],[102.79,12],[102.77,12.04],[102.76,12.05],[102.75,12.06],[102.7,12.14],[102.69,12.18],[102.71,12.34],[102.72,12.36],[102.73,12.38],[102.76,12.4],[102.76,12.42],[102.76,12.43],[102.76,12.44],[102.75,12.45],[102.72,12.47],[102.7,12.48],[102.7,12.49],[102.7,12.5],[102.7,12.51],[102.69,12.52],[102.66,12.53],[102.59,12.61],[102.56,12.63],[102.5,12.65],[102.49,12.65],[102.49,12.66],[102.48,12.68],[102.48,12.7],[102.48,12.72],[102.48,12.74],[102.49,12.75],[102.51,12.78],[102.51,12.79],[102.51,12.8],[102.5,12.81],[102.49,12.81],[102.49,12.82],[102.48,12.84],[102.48,12.88],[102.47,12.9],[102.47,12.92],[102.47,12.93],[102.47,12.94],[102.48,12.95],[102.48,12.96],[102.47,12.97],[102.47,12.98],[102.48,12.98],[102.49,12.98],[102.49,12.99],[102.49,13],[102.47,13.01],[102.46,13.02],[102.45,13.05],[102.4,13.1],[102.38,13.14],[102.33,13.27],[102.33,13.35],[102.33,13.41],[102.33,13.48],[102.33,13.5],[102.33,13.51],[102.31,13.53],[102.31,13.54],[102.33,13.56],[102.37,13.57],[102.45,13.56],[102.51,13.57],[102.53,13.57],[102.58,13.6],[102.6,13.61],[102.56,13.63],[102.54,13.65],[102.54,13.67],[102.57,13.69],[102.67,13.74],[102.7,13.76],[102.7,13.77],[102.7,13.79],[102.71,13.8],[102.71,13.81],[102.73,13.83],[102.74,13.85],[102.75,13.9],[102.77,13.94],[102.8,13.96],[102.85,14],[102.87,14.02],[102.87,14.03],[102.87,14.05],[102.88,14.07],[102.88,14.09],[102.91,14.12],[102.91,14.13],[102.91,14.15],[102.91,14.16],[102.91,14.17],[102.92,14.19],[102.93,14.2],[102.95,14.21],[102.99,14.22],[103.01,14.23],[103.02,14.24],[103.09,14.3],[103.12,14.31],[103.14,14.32],[103.2,14.33],[103.24,14.34],[103.27,14.35],[103.34,14.35],[103.36,14.35],[103.38,14.36],[103.41,14.38],[103.42,14.39],[103.43,14.38],[103.44,14.37],[103.45,14.37],[103.46,14.37],[103.5,14.4],[103.53,14.42],[103.55,14.42],[103.57,14.42],[103.58,14.41],[103.6,14.4],[103.62,14.41],[103.62,14.42],[103.63,14.43],[103.63,14.44],[103.64,14.44],[103.65,14.44],[103.66,14.44],[103.67,14.43],[103.68,14.42],[103.67,14.4],[103.68,14.39],[103.68,14.38],[103.72,14.38],[103.78,14.37],[103.79,14.37],[103.81,14.37],[103.82,14.37],[103.84,14.36],[103.85,14.36],[103.86,14.35],[103.87,14.34],[103.88,14.34],[103.9,14.34],[103.91,14.35],[103.91,14.36],[103.92,14.37],[103.97,14.37],[104,14.35],[104.04,14.35],[104.05,14.36],[104.08,14.37],[104.11,14.38],[104.12,14.37],[104.13,14.37],[104.14,14.37],[104.15,14.37],[104.17,14.4],[104.18,14.4],[104.19,14.4],[104.18,14.4],[104.18,14.39],[104.19,14.38],[104.2,14.38],[104.22,14.38],[104.23,14.39],[104.25,14.4],[104.27,14.4],[104.32,14.38],[104.44,14.36],[104.45,14.36],[104.46,14.36],[104.47,14.36],[104.47,14.37],[104.48,14.37],[104.49,14.37],[104.51,14.37],[104.53,14.36],[104.54,14.36],[104.56,14.37],[104.58,14.38],[104.58,14.4],[104.59,14.41],[104.61,14.42],[104.63,14.42],[104.65,14.41],[104.67,14.41],[104.68,14.41],[104.68,14.43],[104.69,14.43],[104.7,14.43],[104.71,14.41],[104.73,14.41],[104.76,14.43],[104.77,14.44],[104.79,14.44],[104.8,14.43],[104.82,14.42],[104.83,14.41],[104.84,14.41],[104.86,14.41],[104.87,14.41],[104.89,14.4],[104.9,14.4],[104.91,14.39],[104.95,14.39],[104.98,14.38],[104.98,14.37],[104.98,14.36],[104.98,14.31],[104.98,14.3],[105.01,14.24],[105.03,14.23],[105.05,14.21],[105.1,14.23],[105.13,14.28],[105.16,14.33],[105.18,14.35],[105.18,14.31],[105.19,14.29],[105.2,14.27],[105.26,14.18],[105.27,14.16],[105.28,14.16],[105.3,14.16],[105.3,14.15],[105.33,14.12],[105.34,14.11],[105.35,14.11],[105.36,14.1],[105.39,14.1],[105.42,14.11],[105.45,14.12],[105.47,14.13],[105.49,14.14],[105.5,14.15],[105.53,14.16],[105.54,14.16],[105.55,14.15],[105.56,14.14],[105.58,14.14],[105.59,14.14],[105.61,14.12],[105.62,14.1],[105.63,14.11],[105.64,14.11],[105.65,14.11],[105.67,14.1],[105.68,14.1],[105.71,14.1],[105.72,14.1],[105.75,14.09],[105.76,14.06],[105.77,14.03],[105.79,14.01],[105.87,13.94],[105.9,13.92],[105.93,13.92],[105.95,13.92],[105.97,13.93],[106,13.93],[106.05,13.92],[106.07,13.92],[106.08,13.93],[106.08,13.98],[106.09,14],[106.11,14.01],[106.13,14.02],[106.14,14.03],[106.15,14.05],[106.15,14.07],[106.13,14.09],[106.12,14.1],[106.1,14.12],[106.08,14.17],[106.06,14.19],[106.03,14.21],[106.01,14.23],[106,14.25],[106.01,14.27],[106,14.29],[105.99,14.31],[105.97,14.32],[105.97,14.33],[105.97,14.34],[105.97,14.36],[105.97,14.37],[105.99,14.36],[106.04,14.35],[106.06,14.35],[106.06,14.37],[106.07,14.37],[106.08,14.37],[106.09,14.37],[106.12,14.37],[106.15,14.37],[106.17,14.37],[106.19,14.38],[106.2,14.4],[106.21,14.42],[106.22,14.47],[106.23,14.49],[106.24,14.49],[106.3,14.45],[106.31,14.44],[106.32,14.44],[106.33,14.45],[106.34,14.45],[106.39,14.46],[106.42,14.47],[106.43,14.49],[106.44,14.49],[106.44,14.5],[106.43,14.51],[106.43,14.52],[106.44,14.52],[106.44,14.53],[106.46,14.53],[106.47,14.52],[106.48,14.52],[106.48,14.53],[106.47,14.54],[106.47,14.55],[106.47,14.56],[106.48,14.57],[106.49,14.57],[106.51,14.59],[106.52,14.58],[106.53,14.57],[106.53,14.55],[106.54,14.52],[106.54,14.51],[106.55,14.51],[106.57,14.5],[106.58,14.5],[106.61,14.47],[106.62,14.46],[106.63,14.45],[106.71,14.43],[106.72,14.42],[106.72,14.41],[106.73,14.4],[106.77,14.35],[106.79,14.32],[106.81,14.31],[106.82,14.31],[106.84,14.31],[106.88,14.33],[106.89,14.33],[106.89,14.34],[106.9,14.33],[106.92,14.32],[106.93,14.32],[106.94,14.32],[106.95,14.33],[106.96,14.36],[106.97,14.36],[106.98,14.37],[107,14.4],[107.03,14.43],[107.03,14.44],[107.04,14.43],[107.06,14.42],[107.07,14.41],[107.08,14.4],[107.1,14.41],[107.13,14.43],[107.16,14.45],[107.17,14.47],[107.17,14.48],[107.18,14.5],[107.2,14.5],[107.21,14.49],[107.22,14.5],[107.23,14.52],[107.23,14.54],[107.24,14.55],[107.25,14.56],[107.27,14.58],[107.29,14.6],[107.3,14.6],[107.33,14.58],[107.35,14.56],[107.36,14.56],[107.38,14.55],[107.4,14.54],[107.42,14.54],[107.43,14.55],[107.43,14.56],[107.43,14.57],[107.43,14.58],[107.43,14.59],[107.44,14.6],[107.44,14.61],[107.45,14.63],[107.46,14.64],[107.47,14.65],[107.51,14.69],[107.52,14.7]],[[103.78,10.52],[103.8,10.51],[103.81,10.48],[103.81,10.46],[103.79,10.45],[103.78,10.45],[103.77,10.46],[103.75,10.46],[103.74,10.48],[103.75,10.48],[103.75,10.49],[103.77,10.5],[103.76,10.51],[103.77,10.52],[103.78,10.52]],[[103.3,10.73],[103.31,10.73],[103.32,10.72],[103.32,10.71],[103.3,10.7],[103.29,10.7],[103.28,10.69],[103.28,10.67],[103.27,10.68],[103.27,10.69],[103.26,10.7],[103.26,10.71],[103.23,10.72],[103.21,10.73],[103.2,10.75],[103.2,10.76],[103.21,10.78],[103.23,10.78],[103.24,10.78],[103.26,10.77],[103.27,10.76],[103.27,10.75],[103.28,10.74],[103.29,10.74],[103.3,10.73]],[[103.04,11.36],[103.04,11.35],[103.05,11.34],[103.05,11.33],[103.04,11.32],[103.05,11.31],[103.05,11.29],[103.04,11.27],[103.04,11.26],[103.02,11.25],[103.01,11.25],[103,11.26],[103,11.27],[102.99,11.28],[102.99,11.3],[102.99,11.34],[102.98,11.38],[102.98,11.41],[102.99,11.43],[102.99,11.42],[103,11.42],[103,11.41],[103.01,11.42],[103.02,11.42],[103.04,11.39],[103.04,11.38],[103.03,11.37],[103.04,11.36]],[[103.03,11.5],[103.03,11.49],[103.05,11.48],[103.05,11.47],[103.05,11.46],[103.05,11.45],[103.03,11.43],[103.02,11.43],[103.02,11.44],[103.02,11.46],[103.01,11.48],[103,11.49],[103,11.51],[103.01,11.53],[103.03,11.52],[103.03,11.51],[103.03,11.5]],[[103.33,10.58],[103.34,10.58],[103.34,10.57],[103.33,10.56],[103.33,10.55],[103.32,10.55],[103.31,10.55],[103.29,10.58],[103.29,10.6],[103.29,10.61],[103.3,10.62],[103.31,10.62],[103.32,10.62],[103.32,10.61],[103.31,10.6],[103.31,10.59],[103.31,10.58],[103.32,10.57],[103.33,10.57],[103.33,10.58]]];
+const N={PP:[104.92,11.56,"Phnom Penh"],KC:[105.45,11.99,"Kampong Cham",-1],KD:[104.95,11.42,"Kandal",-1],PVG:[105.33,11.48,"Prey Veng",1],TB:[105.66,11.91,"Tbong Khmum",1],PL:[102.61,12.85,"Pailin",-1],KEP:[104.32,10.48,"Kep",1],KT:[104.89,12.71,"Kampong Thom",-1],SR:[103.86,13.36,"Siem Reap",1],OM:[103.52,14.18,"Oddar Meanchey",1],PV:[104.98,13.81,"Preah Vihear",1],KCH:[104.67,12.25,"Kampong Chhnang",-1],PS_:[103.92,12.54,"Pursat",-1],BB:[103.2,13.1,"Battambang",-1],BM:[102.97,13.59,"Banteay Meanchey",-1],SP:[104.52,11.45,"Kampong Speu",-1],KK:[102.98,11.62,"Koh Kong",-1],SV:[103.53,10.63,"Preah Sihanouk",-1],TK:[104.78,10.99,"Takeo",-1],KP:[104.18,10.61,"Kampot",-1],SVR:[105.8,11.09,"Svay Rieng",1],KR:[106.02,12.49,"Kratie",1],ST:[105.97,13.52,"Stung Treng",1],RK:[106.99,13.74,"Ratanakiri",1],MK:[107.19,12.45,"Mondulkiri",1]};
+const ROUTES=["PP KC KR ST RK","PP KC KR MK","PP KT SR OM","PP KT PV","PP KCH PS_ BB BM","PP SP KK","PP SP SV","PP TK KP","PP SVR","PP KD","PP PVG","PP KC TB","PP KCH PS_ BB PL","PP TK KP KEP"].map(s=>s.split(" "));
+const Y=new Date().getFullYear()+(new Date().getMonth()>10?1:0);
+const THEMES={
+normal:{n:"Normal",bg:"#07111f",land:"#0c2033",glow:"#2f8f9d",edge:"#4f9ea3",road:"#6fb9c038",out:"255,184,77",back:"80,230,210",dot:"#9ee8df",acc:"#ffd98a",lines:["Every province, one road","Your cargo, our promise","We keep Cambodia moving"]},
+christmas:{n:"Christmas",bg:"#07130f",land:"#0b2018",glow:"#2e9b5f",edge:"#6fdc9b",road:"#ffd27a44",out:"255,92,92",back:"120,240,160",dot:"#fff",lights:["#ff5a5a","#ffd24d","#5fe39a","#ffffff"],hat:1,acc:"#ff9f9f",lines:["Merry Christmas from NM Logistic","Delivering joy to every province","Season's greetings, Cambodia"],fx:{rate:26,pal:["#ffffff","#ffe9a8","#bfeaff"]}},
+newyear:{n:"New Year",bg:"#080a1c",land:"#10122e",glow:"#8a5cf0",edge:"#b79bff",road:"#b79bff44",out:"255,214,102",back:"186,140,255",dot:"#ffe9a8",acc:"#ffd24d",lines:[`Happy New Year ${Y}`,"Cheers to a new year on the road",`More roads, more smiles in ${Y}`],fx:{rate:12,sq:1,burst:.9,n:34,g:70,pal:["#ffd24d","#ff7ab8","#7fd4ff","#b79bff"]}},
+khmer:{n:"Khmer New Year",bg:"#0a1226",land:"#12233f",glow:"#e6a82e",edge:"#f0c35a",road:"#f0c35a44",out:"255,200,60",back:"90,205,255",dot:"#ffe28a",acc:"#ffd24d",lines:["សួស្តីឆ្នាំថ្មី · Happy Khmer New Year","Splash of joy in every province"],fx:{rate:0,burst:.35,n:12,up:1,g:170,pal:["#7fd4ff","#ffd24d","#ffffff"]}},
+indep:{n:"Independence Day",bg:"#080d2b",land:"#0e1a45",glow:"#3b5bdb",edge:"#6f8cff",road:"#ff5a5a44",out:"255,90,90",back:"120,160,255",dot:"#fff",acc:"#ff9f9f",lines:["Happy Independence Day, Cambodia","Proudly moving the Kingdom"],fx:{rate:16,sq:1,pal:["#ff5a5a","#6f8cff","#ffffff"]}}};
+let T=THEMES.normal,curT,PT=[],spawn=0,bt=0;
+const ANG="M50 2L52.2 10H53.8L55 18H56.6L57.8 26H59.4L61 34V44H39V34L40.6 26H42.2L43.4 18H45L46.2 10H47.8ZM33 12L35.2 20H36.6L37.6 28V44H28.4V28L29.4 20H30.8ZM67 12L64.8 20H63.4L62.4 28V44H71.6V28L70.6 20H69.2ZM18 23L20.2 30L21.2 36V44H14.8V36L15.8 30ZM82 23L79.8 30L78.8 36V44H85.2V36L84.2 30ZM6 44V39H94V44ZM2 50V44H98V50Z";
+const FLAG=new Image();FLAG.src="data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="180" viewBox="0 0 300 180"><rect width="300" height="180" fill="#032ea1"/><rect y="45" width="300" height="90" fill="#e00025"/><svg x="75" y="53" width="150" height="75" viewBox="0 0 100 50"><path fill="#fff" d="${ANG}"/></svg></svg>`);
+const decoEl=document.createElement("div");decoEl.id="deco";document.body.append(decoEl);
+THEMES.christmas.santa=1;THEMES.indep.flag=1;
+THEMES.newyear.html=`<div class="mid ny gold"><small>HAPPY NEW YEAR</small><b>${Y}</b></div>`;
+THEMES.khmer.html=`<div class="mid kh gold">ចូលឆ្នាំថ្មី</div><svg class="angkor" viewBox="0 0 100 50"><path fill="#ffd24d" d="${ANG}"/></svg>`;
+THEMES.indep.html=`<div class="mid kh gold" style="font-size:clamp(28px,6vw,70px)">ទិវាបុណ្យឯករាជ្យជាតិ</div>`;
+function flag(x0,y0,w,now){const h=w*.6,n=Math.ceil(w/3);x.fillStyle="#d8e0ea";x.fillRect(x0-3,y0-6,3,h+70);
+ if(!FLAG.complete)return;for(let i=0;i<n;i++){const ph=i*.22-now/260,o=Math.sin(ph)*(i/n)*5,dx=x0+i*w/n;x.drawImage(FLAG,i*300/n,0,300/n+1,180,dx,y0+o,w/n+1,h);x.fillStyle=`rgba(0,0,0,${.14*Math.max(0,Math.cos(ph))})`;x.fillRect(dx,y0+o,w/n+1,h)}}
+function santa(now){const per=18000,ph=(now%per)/per;if(ph>.5){SP=null;return}const u=ph/.5,k=Math.max(.8,Math.min(1.4,W/1100));
+ const px=-200+u*(W+400),py=H*.34+Math.sin(u*10)*18;SP={x:px+10*k,y:py+10*k};x.save();x.translate(px,py);x.scale(k,k);x.lineCap="round";
+ const g=x.createLinearGradient(-260,0,0,0);g.addColorStop(0,"#ffe9a800");g.addColorStop(1,"#ffe9a8aa");x.strokeStyle=g;x.lineWidth=6;x.beginPath();x.moveTo(-260,6);x.lineTo(-30,6);x.stroke();
+ x.strokeStyle="#7a4a2b";x.lineWidth=2;x.beginPath();x.moveTo(22,-4);x.lineTo(110,-4);x.stroke();
+ for(let i=0;i<2;i++){const rx=55+i*48,s=Math.sin(now/90+i*2)*5;x.strokeStyle="#7a4a2b";x.lineWidth=3;x.beginPath();x.moveTo(rx-8,4);x.lineTo(rx-12+s,16);x.moveTo(rx+6,4);x.lineTo(rx+10-s,16);x.stroke();
+  x.fillStyle="#9a6236";x.beginPath();x.ellipse(rx,0,13,7,0,0,7);x.fill();x.beginPath();x.arc(rx+14,-7,5,0,7);x.fill();
+  x.strokeStyle="#d9b27c";x.lineWidth=1.8;x.beginPath();x.moveTo(rx+13,-11);x.lineTo(rx+10,-20);x.moveTo(rx+16,-11);x.lineTo(rx+19,-19);x.stroke();
+  if(!i){x.fillStyle="#ff3b3b";x.shadowColor="#ff3b3b";x.shadowBlur=12;x.beginPath();x.arc(rx+19,-6,2.4,0,7);x.fill();x.shadowBlur=0}}
+ x.fillStyle="#d62828";x.beginPath();x.moveTo(-34,-4);x.quadraticCurveTo(-36,-16,-20,-14);x.lineTo(16,-14);x.quadraticCurveTo(26,-14,22,0);x.quadraticCurveTo(-4,8,-34,-4);x.fill();
+ x.strokeStyle="#ffd24d";x.lineWidth=2.6;x.beginPath();x.moveTo(-38,10);x.lineTo(20,10);x.quadraticCurveTo(30,10,28,0);x.stroke();
+ x.fillStyle="#8b5a2b";x.beginPath();x.arc(-24,-20,9,0,7);x.fill();x.fillStyle="#e63946";x.beginPath();x.arc(0,-22,8,0,7);x.fill();
+ x.fillStyle="#ffd7b5";x.beginPath();x.arc(2,-33,5,0,7);x.fill();x.fillStyle="#fff";x.beginPath();x.arc(3,-30,4.5,0,3.14);x.fill();
+ x.fillStyle="#e63946";x.beginPath();x.moveTo(-3,-35);x.lineTo(8,-35);x.lineTo(-6,-46);x.fill();x.fillStyle="#fff";x.beginPath();x.arc(-6,-46,2.6,0,7);x.fill();x.restore()}
+let SP=null,GF=[],gt=0,lg=0;
+function gifts(now){const dt=Math.min((now-lg)/1000,.05);lg=now;if(!T.santa||still||FXOFF){GF.length=0;return}
+ if(SP){gt-=dt;if(gt<0){gt=.8;const c=[];for(const id in N){if(id=="PP")continue;const q=P(N[id][0],N[id][1]);if(q[1]>SP.y+30&&Math.abs(q[0]-SP.x)<160)c.push(q)}
+  if(c.length){const q=c[Math.random()*c.length|0];GF.push({x0:SP.x,y0:SP.y,x1:q[0],y1:q[1],t:0,c:["#ff5a5a","#5fe39a","#ffd24d","#7fd4ff"][Math.random()*4|0],done:0})}}}
+ for(let i=GF.length;i--;){const g=GF[i],sz=Math.max(9,Math.min(15,W/90));let px,py;
+  if(g.t<1){g.t+=dt/1.3;const u=Math.min(g.t,1);px=g.x0+(g.x1-g.x0)*u;py=g.y0+(g.y1-g.y0)*u-Math.sin(u*Math.PI)*50;
+   if(g.t>=1){g.done=.0001;for(let j=0;j<16;j++){const a=Math.random()*6.283,sp=30+Math.random()*70;PT.push({x:g.x1,y:g.y1,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-30,l:1,d:1.2,r:2,c:g.c,g:90})}}}
+  else{g.done+=dt;px=g.x1;py=g.y1;if(g.done>2){GF.splice(i,1);continue}
+   x.globalAlpha=Math.max(0,.6-g.done/2);x.strokeStyle=g.c;x.lineWidth=2;x.beginPath();x.arc(px,py,6+g.done*28,0,7);x.stroke()}
+  x.save();x.globalAlpha=g.t<1?1:Math.max(0,1-(g.done-1.2)/.8);x.translate(px,py-(g.t<1?0:sz*.4));x.rotate(g.t<1?g.t*6:0);
+  x.fillStyle=g.c;x.fillRect(-sz/2,-sz/2,sz,sz);x.fillStyle="#fff";x.fillRect(-1.2,-sz/2,2.4,sz);x.fillRect(-sz/2,-1.2,sz,2.4);
+  x.beginPath();x.arc(-3,-sz/2-2,3,0,7);x.arc(3,-sz/2-2,3,0,7);x.fill();x.restore()}x.globalAlpha=1}
+function deco(now){x.globalCompositeOperation="source-over";if(T.santa&&!still&&!FXOFF)santa(now);gifts(now);if(T.flag){const w=Math.max(70,Math.min(W*.15,180));flag(W*.07,H*.04,w,now);flag(W*.93-w,H*.04,w,now)}}
+const lite=(id,now)=>T.lights?T.lights[(id.length*3+id.charCodeAt(0)+(now/450|0))%T.lights.length]:T.dot;
+function auto(){const n=new Date(),v=(n.getMonth()+1)*100+n.getDate();
+ return v>=1215&&v<=1226?"christmas":(v>=1227||v<=103)?"newyear":v>=413&&v<=417?"khmer":v>=1108&&v<=1109?"indep":"normal"}
+function pref(){const h=location.hash.slice(1);return THEMES[h]?h:"auto"}
+function setTheme(k){T=THEMES[k];document.body.style.background=T.bg;document.documentElement.style.setProperty("--acc",T.acc);const rs=document.documentElement.style;rs.setProperty("--edge",T.edge);rs.setProperty("--glow",T.glow);rs.setProperty("--btn",T.out);renderForm();
+ LINES=T.lines;li=0;document.querySelector(".tag p").textContent=LINES[0];PT.length=0;decoEl.innerHTML=T.html||"";build()}
+const bar=document.createElement("div");bar.className="mood";
+function apply(k){const t=k=="auto"?auto():k;if(t!=curT){curT=t;setTheme(t)}[...bar.children].forEach(b=>b.classList.toggle("on",b.dataset.k==k))}
+["auto",...Object.keys(THEMES)].forEach(k=>{const b=document.createElement("button");b.dataset.k=k;b.textContent=k=="auto"?"Auto":THEMES[k].n;
+ b.onclick=()=>{try{localStorage.setItem("mood",k)}catch(e){}apply(k)};bar.append(b)});
+onhashchange=()=>apply(pref());
+let FXOFF=false;try{FXOFF=localStorage.getItem("fx")=="off"}catch(e){}
+const fb=document.createElement("button");fb.className="fxbtn";fb.textContent="✨";fb.title="Turn effects on/off";fb.setAttribute("aria-label","Turn effects on or off");
+fb.classList.toggle("off",FXOFF);fb.onclick=()=>{FXOFF=!FXOFF;PT.length=0;fb.classList.toggle("off",FXOFF);try{localStorage.setItem("fx",FXOFF?"off":"on")}catch(e){}};document.body.append(fb);
+THEMES.christmas.g=["Merry Christmas","រីករាយបុណ្យណូអែល"];THEMES.newyear.g=["Happy New Year","សួស្តីឆ្នាំថ្មី"];THEMES.khmer.g=["Happy Khmer New Year","សួស្តីឆ្នាំថ្មី"];THEMES.indep.g=["Happy Independence Day","រីករាយទិវាឯករាជ្យ"];
+let LG="en";try{LG=localStorage.getItem("lg")||"en"}catch(e){}
+const $=id=>document.getElementById(id),I18={
+en:{sign:"Sign in to your account",user:"Username",pass:"Password",uph:"Enter username",pph:"Enter password",btn:"Sign In",caps:"Caps Lock is on",err:"Please enter your username and password.",bad:"Incorrect username or password.",ok:"Welcome back!",strip:"24 provinces + Phnom Penh · delivering every day"},
+km:{sign:"ចូលទៅក្នុងគណនីរបស់អ្នក",user:"ឈ្មោះអ្នកប្រើ",pass:"លេខសម្ងាត់",uph:"បញ្ចូលឈ្មោះអ្នកប្រើ",pph:"បញ្ចូលលេខសម្ងាត់",btn:"ចូល",caps:"Caps Lock កំពុងបើក",err:"សូមបញ្ចូលឈ្មោះអ្នកប្រើ និងលេខសម្ងាត់។",bad:"ឈ្មោះអ្នកប្រើ ឬលេខសម្ងាត់មិនត្រឹមត្រូវ។",ok:"សូមស្វាគមន៍ត្រឡប់មកវិញ!",strip:"ខេត្តទាំង ២៤ និងរាជធានីភ្នំពេញ · ដឹកជញ្ជូនជារៀងរាល់ថ្ងៃ"}};
+function renderForm(){const s=I18[LG],h=new Date().getHours(),km=LG=="km";$("lf").classList.toggle("xmas",!!T.santa);
+ $("hi").textContent=(T.g&&T.g[km?1:0])||(km?"ជម្រាបសួរ":h<12?"Good morning":h<18?"Good afternoon":"Good evening");
+ $("sb").textContent=s.sign;$("lu").textContent=s.user;$("lp").textContent=s.pass;$("u").placeholder=s.uph;$("p").placeholder=s.pph;$("gl").textContent=$("go").classList.contains("done")?s.ok:s.btn;$("lg").textContent=km?"EN":"ខ្មែរ";$("st").textContent=s.strip;$("caps").textContent=""}
+$("lg").onclick=()=>{LG=LG=="en"?"km":"en";try{localStorage.setItem("lg",LG)}catch(e){}renderForm()};
+$("eye").onclick=()=>{const p=$("p"),s=p.type=="password";p.type=s?"text":"password";$("eye").textContent=s?"🙈":"👁"};
+for(const ev of["keydown","keyup"])$("p").addEventListener(ev,e=>{$("caps").textContent=e.getModifierState&&e.getModifierState("CapsLock")?I18[LG].caps:""});
+function shake(){const f=$("lf");f.classList.remove("shake");void f.offsetWidth;f.classList.add("shake")}
+$("lf").onsubmit=async e=>{e.preventDefault();const s=I18[LG],go=$("go"),u=$("u").value.trim(),p=$("p").value;$("er").textContent="";
+ if(!u||!p){$("er").textContent=s.err;shake();return}
+ go.classList.add("busy");go.disabled=true;let ok=false;
+ try{ok=await(window.NM_LOGIN?window.NM_LOGIN(u,p):new Promise(r=>setTimeout(()=>r(true),1800)))}catch(x){}
+ go.classList.remove("busy");go.disabled=false;
+ if(ok){go.classList.add("done");$("gl").textContent=s.ok}else{$("er").textContent=s.bad;shake()}};
+setInterval(()=>{if(pref()=="auto")apply("auto")},600000);
+function fx(dt){const f=T.fx;if(still||FXOFF||!f||dt<=0)return;
+ spawn+=dt*f.rate;while(spawn>1&&PT.length<170){spawn--;PT.push({x:Math.random()*W,y:-6,vx:(Math.random()-.5)*14,vy:25+Math.random()*45,l:1,d:.08,r:1+Math.random()*1.8,c:f.pal[Math.random()*f.pal.length|0],g:0,s:f.sq})}
+ if(f.burst&&(bt-=dt)<0){bt=f.burst;const ids=Object.keys(N),q=P(...N[ids[Math.random()*ids.length|0]]),c=f.pal[Math.random()*f.pal.length|0];
+  for(let i=0;i<f.n;i++){const a=f.up?-Math.random()*Math.PI:Math.random()*6.283,sp=40+Math.random()*90;PT.push({x:q[0],y:q[1],vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:1,d:f.up?1.1:.9,r:2,c:f.up?f.pal[Math.random()*3|0]:c,g:f.g})}}
+ x.globalCompositeOperation="lighter";
+ for(let i=PT.length;i--;){const p=PT[i];p.vy+=p.g*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l-=p.d*dt;if(p.l<=0||p.y>H){PT.splice(i,1);continue}
+  x.globalAlpha=Math.min(1,p.l*1.5)*(p.s||p.g?1:.5+.5*Math.sin(p.x+p.y));x.fillStyle=p.c;
+  if(p.s)x.fillRect(p.x,p.y,p.r*2,p.r);else{x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()}}
+ x.globalAlpha=1}
+const c=document.querySelector("canvas"),x=c.getContext("2d"),bg=document.createElement("canvas"),b=bg.getContext("2d");
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let W,H,S,ox,oy,D,paths,hot=null,last=0;
+const P=(lo,la)=>[ox+(lo-102.3)*S*.978,oy+(14.72-la)*S];
+function build(){
+ D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;
+ for(const k of [c,bg]){k.width=W*D;k.height=H*D}
+ const RW=W>=720?W*.92-Math.min(390,W*.4):W,CX=RW/2;document.documentElement.style.setProperty("--cx",CX+"px");S=Math.min(RW*.94/5.25,H*.67/4.35);ox=CX-5.25*S/2;oy=(H-4.35*S)/2+H*.115;
+ b.setTransform(D,0,0,D,0,0);b.fillStyle=T.bg;b.fillRect(0,0,W,H);
+ const land=new Path2D();for(const r of MAP){r.forEach((p,i)=>land[i?"lineTo":"moveTo"](...P(...p)));land.closePath()}
+ b.shadowColor=T.glow;b.shadowBlur=40;b.fillStyle=T.land;b.fill(land);b.shadowBlur=0;
+ b.save();b.clip(land);b.fillStyle="#7fd6d028";for(let i=0;i<W;i+=13)for(let j=0;j<H;j+=13)b.fillRect(i,j,1.4,1.4);b.restore();
+ b.strokeStyle=T.edge;b.lineWidth=1.2;b.stroke(land);
+ paths=ROUTES.map(ids=>{const q=ids.map(i=>P(N[i][0],N[i][1])),pts=[];
+  for(let i=0;i<q.length-1;i++){const a=q[Math.max(i-1,0)],p=q[i],n=q[i+1],z=q[Math.min(i+2,q.length-1)];
+   for(let t=0;t<1;t+=1/30)pts.push([0,1].map(k=>.5*(2*p[k]+(n[k]-a[k])*t+(2*a[k]-5*p[k]+4*n[k]-z[k])*t*t+(3*p[k]-a[k]-3*n[k]+z[k])*t*t*t)))}
+  pts.push(q.at(-1));let len=[0];for(let i=1;i<pts.length;i++)len[i]=len[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1]);
+  return{ids,pts,len,L:len.at(-1)}});
+ b.strokeStyle=T.road;b.lineWidth=2;for(const p of paths)line(b,p,0,p.L);
+}
+function at(p,d){let i=1;while(i<p.len.length-1&&p.len[i]<d)i++;const f=(d-p.len[i-1])/(p.len[i]-p.len[i-1]||1),a=p.pts[i-1],e=p.pts[i];return[a[0]+(e[0]-a[0])*f,a[1]+(e[1]-a[1])*f]}
+function line(g,p,from,to){g.beginPath();g.moveTo(...at(p,from));p.pts.forEach((q,i)=>{if(p.len[i]>from&&p.len[i]<to)g.lineTo(...q)});g.lineTo(...at(p,to));g.stroke()}
+const trucks=ROUTES.map((r,i)=>({r:i,t:(i*.618)%1,back:i%3==2}));
+function dot(p,r,col){x.fillStyle=col;x.beginPath();x.arc(p[0],p[1],r,0,7);x.fill()}
+function draw(now){
+ const dt=Math.min((now-last)/1000,.05);last=now;
+ x.setTransform(D,0,0,D,0,0);x.drawImage(bg,0,0,W,H);x.lineCap="round";
+ if(hot){x.strokeStyle="#ffd98acc";x.lineWidth=2.5;for(const p of paths){const i=p.ids.indexOf(hot);if(i>0)line(x,p,0,p.len[Math.min(i*30,p.len.length-1)])}}
+ x.globalCompositeOperation="lighter";
+ for(const k of trucks){const p=paths[k.r];if(!still)k.t+=dt*S*.22/p.L;if(k.t>1){k.t=-.08;k.back=!k.back}
+  const rgb=k.back?T.back:T.out,u=Math.max(0,k.t),d=(k.back?1-u:u)*p.L,dir=k.back?1:-1,fade=Math.min(1,u*12,(1-u)*12);
+  for(let s=0;s<14;s++){const a=Math.max(0,Math.min(p.L,d+dir*s*4)),e=Math.max(0,Math.min(p.L,d+dir*(s+1)*4));
+   x.strokeStyle=`rgba(${rgb},${(1-s/14)*.8*fade})`;x.lineWidth=4-s*.2;x.beginPath();x.moveTo(...at(p,a));x.lineTo(...at(p,e));x.stroke()}
+  car(p,d,k.back,Math.max(0,-k.t/.08)*Math.PI,rgb,true)}
+ x.globalCompositeOperation="source-over";fx(dt);deco(now);x.globalCompositeOperation="source-over";
+ for(const id in N){const n=N[id];if(!n[2])continue;const q=P(n[0],n[1]),on=hot==id;
+  if(id=="PP"){const u=still?0:(now/2600)%1;x.strokeStyle=`rgba(255,184,77,${.6*(1-u)})`;x.lineWidth=1.5;x.beginPath();x.arc(...q,8+u*S*.3,0,7);x.stroke();dot(q,7,"#ffb84d");dot(q,3,"#07111f")}
+  else dot(q,on?5:3,on?"#ffd98a":lite(id,now));
+  const side=n[3]||1,tx=q[0]+side*11,ty=q[1]+(id=="PP"?-14:id=="KD"?5:0);
+  x.font=`600 ${S<130?10:14}px system-ui,sans-serif`;x.textBaseline="middle";x.textAlign=side>0?"left":"right";
+  x.lineWidth=4;x.lineJoin="round";x.strokeStyle="#07111fdd";x.strokeText(n[2],tx,ty);x.fillStyle=on?"#ffd98a":"#d5e8ee";x.fillText(n[2],tx,ty);
+ }
+ if(!still)requestAnimationFrame(draw);
+}
+function car(p,d,back,turn,rgb,truck){
+ const a=at(p,Math.max(0,d-4)),e=at(p,Math.min(p.L,d+4)),h=at(p,d),s=Math.max(1,Math.min(1.5,S/150));
+ x.save();x.globalCompositeOperation="source-over";x.translate(...h);const ang=Math.atan2(e[1]-a[1],e[0]-a[0])+(back?Math.PI:0)+turn;x.rotate(ang);x.scale(s,s);
+ if(truck){x.translate(3,0);
+  x.fillStyle="#02070d";for(const i of[-18,-12,5])for(const j of[-8,6])x.fillRect(i,j,4,2);
+  x.fillStyle="#e8eef2";x.beginPath();x.roundRect(-20,-7,22,14,2);x.fill();
+  x.save();x.translate(-9,0);if(Math.cos(ang)<0)x.rotate(Math.PI);x.fillStyle="#0c2033";x.font="900 10px system-ui,sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText("NM",0,.5);x.restore();
+  x.fillStyle=`rgb(${rgb})`;x.beginPath();x.roundRect(4,-6,9,12,3);x.fill();
+  x.fillStyle="#0c2033";x.fillRect(9,-4.5,2.5,9);
+  x.fillStyle="#fffbe8";x.fillRect(12,-5,1.5,3);x.fillRect(12,2,1.5,3);
+  if(T.hat){x.fillStyle="#fff";x.beginPath();x.arc(8,0,5.4,0,7);x.fill();x.fillStyle="#e63946";x.beginPath();x.arc(8,0,4,0,7);x.fill();x.fillStyle="#fff";x.beginPath();x.arc(10.5,1.5,1.8,0,7);x.fill()}
+  x.fillStyle="#ff5a5a";x.fillRect(-20,-6,1.5,3);x.fillRect(-20,3,1.5,3);x.restore();return}
+ const beam=x.createLinearGradient(9,0,34,0);beam.addColorStop(0,"#fff3c466");beam.addColorStop(1,"#fff3c400");
+ x.fillStyle=beam;x.beginPath();x.moveTo(9,-3);x.lineTo(34,-10);x.lineTo(34,10);x.lineTo(9,3);x.fill();
+ x.fillStyle="#02070d";for(const i of[-7,4])for(const j of[-7,5])x.fillRect(i,j,4,2);
+ x.fillStyle=`rgb(${rgb})`;x.beginPath();x.roundRect(-10,-6,20,12,4);x.fill();
+ x.fillStyle="#0c2033";x.fillRect(1,-4.5,4,9);x.fillRect(-6,-4.5,2,9);
+ x.fillStyle="#fffbe8";x.fillRect(8,-5,2,3);x.fillRect(8,2,2,3);
+ x.fillStyle="#ff5a5a";x.fillRect(-10,-5,1.5,3);x.fillRect(-10,2,1.5,3);x.restore();
+}
+function pick(e){hot=null;for(const id in N){const n=N[id];if(n[2]&&id!="PP"){const q=P(n[0],n[1]);if(Math.hypot(q[0]-e.clientX,q[1]-e.clientY)<24)hot=id}}if(still)draw(0)}
+c.onpointermove=c.onpointerdown=pick;onresize=()=>{build();if(still)draw(0)};
+apply(pref());requestAnimationFrame(draw);
+</script></body></html>
