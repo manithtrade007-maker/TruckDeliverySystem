@@ -117,8 +117,13 @@ html {
 
 .login-background {
   position: fixed;
-  inset: 0 0 auto;
-  height: 34vh;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+}
+
+.login-background canvas {
+  opacity: 0.55;
 }
 
 .login-content {
@@ -128,8 +133,8 @@ html {
   max-width: 24rem;
   display: grid;
   gap: 1.25rem;
-  margin-top: 36vh;
-  margin-bottom: 1rem;
+  margin-top: auto;
+  margin-bottom: max(1rem, var(--safe-bottom));
 }
 
 .login-brand {
@@ -152,18 +157,22 @@ html {
   box-shadow: 0 24px 64px rgba(2, 6, 23, 0.42), 0 0 28px rgba(47, 143, 157, 0.08), inset 0 1px rgba(255, 255, 255, 0.04);
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 45rem) {
   .login-background {
     inset: 0 auto 0 0;
-    width: 50vw;
+    width: 58vw;
     height: auto;
+  }
+
+  .login-background canvas {
+    opacity: 1;
   }
 
   .login-content {
     position: absolute;
     top: 50%;
-    left: 75%;
-    width: min(26rem, calc(50% - 3rem));
+    left: 77%;
+    width: min(26rem, calc(46% - 3rem));
     max-width: none;
     display: block;
     margin: 0;
